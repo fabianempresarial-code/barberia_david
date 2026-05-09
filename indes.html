@@ -2,216 +2,147 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barber Pro Screen - Live</title>
+    <title>Barber Pro TV - Multimedia Dinámica</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
-    
     <style>
-        :root {
-            --gold: #d4af37;
-            --dark: #0a0a0a;
-            --gray: #151515;
-            --white: #ffffff;
-        }
+        :root { --oro: #d4af37; --oscuro: #0a0a0a; --gris: #151515; --blanco: #ffffff; }
+        * { box-sizing: border-box; cursor: none; }
+        body { margin: 0; background: var(--oscuro); color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
+        
+        .grid-principal { display: grid; grid-template-columns: 75% 25%; height: 100vh; width: 100vw; }
+        
+        /* Contenedor Multimedia */
+        .contenedor-media { position: relative; background: #000; border-right: 3px solid var(--oro); overflow: hidden; }
+        #videoFondo, #imagenPromo { width: 100%; height: 100%; object-fit: cover; position: absolute; z-index: 1; transition: opacity 1s ease-in-out; }
+        #imagenPromo { opacity: 0; z-index: 2; }
+        
+        .reloj-overlay { position: absolute; top: 40px; left: 40px; z-index: 10; font-size: 4.5rem; font-weight: 700; text-shadow: 0px 4px 15px rgba(0,0,0,0.9); }
+        
+        .barra-lateral { background: var(--gris); display: flex; flex-direction: column; padding: 30px 20px; justify-content: space-between; z-index: 10; box-shadow: inset 5px 0 15px rgba(0,0,0,0.5); }
+        .imagen-logo { width: 100%; max-height: 120px; object-fit: contain; margin-bottom: 5px; }
+        
+        .item-servicio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 1.2rem; border-bottom: 1px solid #222; padding-bottom: 5px; }
+        .precio { color: var(--oro); font-weight: 700; }
 
-        * { box-sizing: border-box; cursor: none; } /* Oculta el puntero para modo quiosco */
+        .area-qr { text-align: center; padding: 15px; border: 1px solid var(--oro); border-radius: 4px; background: rgba(0,0,0,0.4); }
+        .codigo-qr { width: 130px; height: 130px; background: white; padding: 5px; margin-top: 10px; border-radius: 4px; }
 
-        body { 
-            margin: 0; 
-            background: var(--dark); 
-            color: var(--white); 
-            font-family: 'Oswald', sans-serif; 
-            overflow: hidden; 
-            text-transform: uppercase;
-        }
-
-        .main-grid {
-            display: grid;
-            grid-template-columns: 75% 25%;
-            height: 100vh;
-            width: 100vw;
-        }
-
-        /* --- SECCIÓN VIDEO --- */
-        .video-container {
-            position: relative;
-            background: #000;
-            border-right: 3px solid var(--gold);
-            overflow: hidden;
-        }
-
-        /* Filtro para mejorar contraste del reloj */
-        .video-container::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.6) 100%);
-            z-index: 2;
-        }
-
-        video { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: cover; 
-            position: absolute;
-            z-index: 1;
-        }
-
-        .time-overlay {
-            position: absolute;
-            top: 40px;
-            left: 40px;
-            z-index: 10;
-            font-size: 4.5rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: var(--white);
-            text-shadow: 0px 4px 15px rgba(0,0,0,0.9);
-        }
-
-        /* --- SECCIÓN DERECHA (MENÚ) --- */
-        .sidebar {
-            background: var(--gray);
-            display: flex;
-            flex-direction: column;
-            padding: 50px 30px;
-            justify-content: space-between;
-            z-index: 10;
-        }
-
-        .logo-area h1 {
-            color: var(--gold);
-            font-size: 3.2rem;
-            margin: 0;
-            text-align: center;
-            line-height: 1;
-            letter-spacing: 5px;
-        }
-
-        .logo-area p {
-            text-align: center;
-            font-weight: 300;
-            letter-spacing: 8px;
-            font-size: 0.9rem;
-            margin-top: 10px;
-            color: #888;
-        }
-
-        .services-list { margin-top: 20px; }
-
-        .service-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            font-size: 1.5rem;
-        }
-
-        .service-item .dots {
-            flex-grow: 1;
-            border-bottom: 2px dotted #333;
-            margin: 0 15px;
-            height: 15px;
-        }
-
-        .price { color: var(--gold); font-weight: 700; }
-
-        .qr-area {
-            text-align: center;
-            padding: 20px;
-            border: 1px solid var(--gold);
-            border-radius: 4px;
-        }
-
-        .qr-area p { margin-bottom: 15px; font-size: 0.9rem; letter-spacing: 2px; }
-
-        .qr-code {
-            width: 150px;
-            height: 150px;
-            background: white;
-            padding: 8px;
-            border-radius: 2px;
-        }
-
-        /* --- TICKER --- */
-        .ticker-wrap {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            background: var(--gold);
-            color: #000;
-            height: 50px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            z-index: 20;
-        }
-
-        .ticker-content {
-            white-space: nowrap;
-            display: inline-block;
-            animation: marquee 30s linear infinite;
-            font-size: 1.3rem;
-            font-weight: 700;
-        }
-
-        @keyframes marquee {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
-        }
-
-        .sep { margin: 0 50px; opacity: 0.5; }
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 20; }
+        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 35s linear infinite; font-size: 1.3rem; font-weight: 700; }
+        @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
     </style>
 </head>
 <body>
 
-    <div class="main-grid">
-        <div class="video-container">
-            <div class="time-overlay" id="clock">00:00:00</div>
-            <video autoplay muted loop playsinline>
-                <source src="https://www.pexels.com/download/video/30747522/" type="video/mp4">
-            </video>
+    <div class="grid-principal">
+        <div class="contenedor-media">
+            <div class="reloj-overlay" id="reloj">00:00:00</div>
+            <video id="videoFondo" autoplay muted playsinline></video>
+            <img id="imagenPromo" src="" alt="Promoción">
         </div>
 
-        <div class="sidebar">
-            <div class="logo-area">
-                <h1>PREMIUM</h1>
-                <p>BARBER SHOP</p>
-            </div>
-
-            <div class="services-list">
-                <div class="service-item"><span>Corte</span><div class="dots"></div><span class="price">$15</span></div>
-                <div class="service-item"><span>Barba</span><div class="dots"></div><span class="price">$10</span></div>
-                <div class="service-item"><span>Perfilado</span><div class="dots"></div><span class="price">$8</span></div>
-                <div class="service-item"><span>Completo</span><div class="dots"></div><span class="price">$22</span></div>
-            </div>
-
-            <div class="qr-area">
-                <p>Música & WiFi</p>
-                <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://spotify.com" alt="QR">
+        <div class="barra-lateral">
+            <div id="contenedorLogo"><h1 style="color:var(--oro); text-align:center;">BARBERÍA</h1></div>
+            <div class="lista-servicios" id="contenedorServicios"></div>
+            <div class="area-qr">
+                <span style="font-size: 0.8rem; letter-spacing: 2px;">ESCANEAME</span><br>
+                <img id="qrLink" class="codigo-qr" src="" alt="QR">
             </div>
         </div>
     </div>
 
-    <div class="ticker-wrap">
-        <div class="ticker-content">
-            CORTES TENDENCIA 2026 <span class="sep">|</span> 
-            RESERVA TU CITA AL WHATSAPP: +57 300 000 0000 <span class="sep">|</span> 
-            SÍGUENOS EN INSTAGRAM @BARBERIA_PREMIUM <span class="sep">|</span>
-            ESTILO Y DISTINCIÓN EN CADA CORTE <span class="sep">|</span>
-        </div>
+    <div class="cinta-wrap">
+        <div id="textoCinta" class="cinta-contenido">CARGANDO...</div>
     </div>
 
     <script>
-        function updateClock() {
-            const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('clock').innerText = `${h}:${m}:${s}`;
+        const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRYIi0mJg47rolW4sQTFKPWkwcg2hEmfOL2ebMW7qQpp9zf08YaUqA38PehyDxONS_PRajW1eHAdk2d/pub?output=csv';
+
+        let listaVideos = [];
+        let listaImagenes = [];
+        let indiceVideoActual = 0;
+        let mostrandoPromo = false;
+
+        async function cargarDatos() {
+            try {
+                const r = await fetch(urlHoja + '&cache=' + new Date().getTime());
+                const csv = await r.text();
+                const filas = csv.split('\n').slice(1);
+
+                const divServicios = document.getElementById('contenedorServicios');
+                divServicios.innerHTML = '';
+                let textoPublicidad = '';
+                listaVideos = [];
+                listaImagenes = [];
+
+                filas.forEach(f => {
+                    const c = f.split(',');
+                    if (c.length < 3) return;
+                    const tipo = c[0].trim().toLowerCase();
+                    const nombre = c[1].trim();
+                    const valor = c[2].trim();
+
+                    if (tipo === 'servicio') {
+                        divServicios.innerHTML += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${valor}</span></div>`;
+                    } else if (tipo === 'video') {
+                        listaVideos.push(valor);
+                    } else if (tipo === 'imagen') {
+                        listaImagenes.push(valor);
+                    } else if (tipo === 'promo') {
+                        textoPublicidad += `${valor}  •  `;
+                    } else if (tipo === 'qr') {
+                        document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(valor)}`;
+                    } else if (tipo === 'logo') {
+                        document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`;
+                    }
+                });
+
+                if (textoPublicidad) document.getElementById('textoCinta').innerText = textoPublicidad;
+                if (!mostrandoPromo) reproducirSiguienteVideo();
+
+            } catch (e) { console.error("Error cargando Sheets", e); }
         }
-        setInterval(updateClock, 1000);
-        updateClock();
+
+        function reproducirSiguienteVideo() {
+            if (listaVideos.length === 0) return;
+            const v = document.getElementById('videoFondo');
+            indiceVideoActual = Math.floor(Math.random() * listaVideos.length);
+            v.src = listaVideos[indiceVideoActual];
+            v.style.opacity = 1;
+            document.getElementById('imagenPromo').style.opacity = 0;
+            v.play();
+        }
+
+        // Lógica de rotación: Al terminar un video, hay chance de mostrar una imagen o seguir con otro video
+        document.getElementById('videoFondo').onended = () => {
+            if (listaImagenes.length > 0 && Math.random() > 0.5) { // 50% de probabilidad de mostrar promo
+                mostrarPromocion();
+            } else {
+                reproducirSiguienteVideo();
+            }
+        };
+
+        function mostrarPromocion() {
+            mostrandoPromo = true;
+            const img = document.getElementById('imagenPromo');
+            const v = document.getElementById('videoFondo');
+            img.src = listaImagenes[Math.floor(Math.random() * listaImagenes.length)];
+            img.style.opacity = 1;
+            v.style.opacity = 0;
+            
+            setTimeout(() => {
+                mostrandoPromo = false;
+                reproducirSiguienteVideo();
+            }, 8000); // La imagen se queda 8 segundos
+        }
+
+        function reloj() {
+            document.getElementById('reloj').innerText = new Date().toLocaleTimeString('es-ES');
+        }
+
+        setInterval(reloj, 1000);
+        setInterval(cargarDatos, 60000); // Busca cambios en el Sheet cada minuto
+        cargarDatos();
     </script>
 </body>
 </html>
