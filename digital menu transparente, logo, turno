@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Barber Pro TV - Top 10 Turnos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --oro: linear-gradient(45deg, #d4af37 0%, #edcf66 50%, #d4af37 100%);
+            --oro-solido: #d4af37;
+            --oscuro-glass: rgba(0, 0, 0, 0.7);
+            --blanco: #ffffff;
+            --glass-borde: rgba(255, 255, 255, 0.15);
+            --sombra-texto: 3px 3px 15px rgba(0,0,0,1);
+        }
+
+        * { box-sizing: border-box; cursor: none; }
+        body { margin: 0; background: #000; color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
+        
+        /* MULTIMEDIA FONDO */
+        .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
+        .capa-media { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 1.5s ease-in-out; }
+        .visible { opacity: 1 !important; z-index: 2; }
+
+        /* HEADER IZQUIERDO: RELOJ Y TURNOS */
+        .contenedor-izquierda { 
+            position: absolute; top: 40px; left: 40px; z-index: 100; 
+            display: flex; flex-direction: column; gap: 15px; width: 280px;
+        }
+
+        .reloj-overlay { 
+            font-size: 4.5rem; font-weight: 700; color: white;
+            text-shadow: var(--sombra-texto); line-height: 1; margin-bottom: 5px;
+        }
+
+        /* CAJA DE TURNOS */
+        .caja-turnos {
+            background: var(--oscuro-glass);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-borde);
+            border-radius: 20px; padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .caja-turnos h2 { 
+            margin: 0 0 12px 0; font-size: 1rem; color: var(--oro-solido); 
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding-bottom: 5px;
+            letter-spacing: 2px; text-align: center;
+        }
+        .lista-turnos { display: flex; flex-direction: column; gap: 6px; }
+        .item-turno { 
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.03); padding: 6px 12px; border-radius: 8px;
+            border-left: 3px solid var(--oro-solido);
+            animation: fadeIn 0.5s ease;
+        }
+        .item-turno .hora-turno { font-weight: 700; color: var(--oro-solido); font-size: 1rem; }
+        .item-turno .nombre-cliente { font-size: 0.85rem; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+
+        /* LOGO DERECHA */
+        .logo-permanente {
+            position: absolute; right: 25px; top: 40px;
+            width: 15%; min-width: 220px; z-index: 150; text-align: center;
+        }
+        .imagen-logo { width: 100%; max-height: 110px; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)); }
+
+        /* BARRA PRECIOS SCROLL */
+        .barra-lateral { 
+            position: absolute; right: 25px; top: 170px;
+            width: 15%; min-width: 220px; height: calc(100vh - 270px);
+            background: var(--oscuro-glass); backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-borde); z-index: 100; border-radius: 20px;
+            display: flex; flex-direction: column; overflow: hidden;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s ease;
+        }
+        .barra-oculta { opacity: 0; transform: translateX(130%); }
+
+        .scroll-container { flex-grow: 1; overflow: hidden; position: relative; }
+        .lista-servicios { display: flex; flex-direction: column; width: 100%; position: absolute; animation: scrollInfinito 25s linear infinite; }
+        @keyframes scrollInfinito { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+
+        .item-servicio { text-align: center; padding: 18px 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .precio { color: var(--oro-solido); font-weight: 700; font-size: 1.4rem; display: block; }
+
+        .area-qr { text-align: center; padding: 15px; background: rgba(0,0,0,0.4); border-top: 1px solid var(--glass-borde); }
+        .codigo-qr { width: 100px; height: 100px; background: white; padding: 5px; border-radius: 10px; }
+
+        /* MARQUESINA */
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro-solido); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
+        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 35s linear infinite; font-size: 1.4rem; font-weight: 700; }
+        @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-media" id="player">
+        <video id="vid1" class="capa-media" muted playsinline></video>
+        <video id="vid2" class="capa-media" muted playsinline></video>
+        <img id="imgPromo" class="capa-media" src="" alt="Promo">
+    </div>
+
+    <div class="contenedor-izquierda">
+        <div class="reloj-overlay" id="reloj">00:00</div>
+        <div class="caja-turnos" id="cajaTurnos" style="display: none;">
+            <h2>TURNOS DE HOY</h2>
+            <div class="lista-turnos" id="listaTurnos"></div>
+        </div>
+    </div>
+
+    <div class="logo-permanente" id="contenedorLogo"></div>
+
+    <div class="barra-lateral" id="sidebar">
+        <div class="scroll-container">
+            <div class="lista-servicios" id="contenedorServicios"></div>
+        </div>
+        <div class="area-qr">
+            <span>RESERVA TU TURNO</span>
+            <img id="qrLink" class="codigo-qr" src="" alt="QR">
+        </div>
+    </div>
+
+    <div class="cinta-wrap">
+        <div id="textoCinta" class="cinta-contenido">SINCRONIZANDO...</div>
+    </div>
+
+    <script>
+        const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRYIi0mJg47rolW4sQTFKPWkwcg2hEmfOL2ebMW7qQpp9zf08YaUqA38PehyDxONS_PRajW1eHAdk2d/pub?output=csv';
+        let videos = [], imagenes = [], toggle = true;
+
+        function formatearCOP(valor) {
+            const numero = valor.replace(/\D/g, "");
+            if (!numero) return valor;
+            return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(numero);
+        }
+
+        async function cargarDatos() {
+            try {
+                const r = await fetch(urlHoja + '&v=' + Date.now());
+                const csv = await r.text();
+                const filas = csv.split('\n').slice(1);
+                
+                const divServicios = document.getElementById('contenedorServicios');
+                const divTurnos = document.getElementById('listaTurnos');
+                const cajaTurnos = document.getElementById('cajaTurnos');
+                
+                divServicios.innerHTML = '';
+                divTurnos.innerHTML = '';
+                let tempServicios = '';
+                let textoPromo = '';
+                let arrayTurnos = [];
+                
+                const ahora = new Date();
+                const horaActualNum = ahora.getHours() * 100 + ahora.getMinutes();
+
+                filas.forEach(f => {
+                    const c = f.split(',');
+                    if (c.length < 3) return;
+                    const tipo = c[0].trim().toLowerCase();
+                    const nombre = c[1].trim();
+                    const valor = c[2].trim();
+
+                    if (tipo === 'servicio') {
+                        tempServicios += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
+                    } else if (tipo === 'turno') {
+                        const horaLimpia = parseInt(valor.replace(":", ""));
+                        if (horaLimpia >= horaActualNum) {
+                            arrayTurnos.push({ nombre, horaStr: valor, horaNum: horaLimpia });
+                        }
+                    } else if (tipo === 'video') { videos.push(valor); }
+                    else if (tipo === 'imagen') { imagenes.push(valor); }
+                    else if (tipo === 'promo') { textoPromo += `${valor}  •  `; }
+                    else if (tipo === 'qr') { document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(valor)}`; }
+                    else if (tipo === 'logo') { document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`; }
+                });
+
+                // LÓGICA DE TURNOS: Ordenar por hora y tomar solo los primeros 10
+                arrayTurnos.sort((a, b) => a.horaNum - b.horaNum);
+                const top10 = arrayTurnos.slice(0, 10);
+
+                if (top10.length > 0) {
+                    top10.forEach(t => {
+                        divTurnos.innerHTML += `
+                            <div class="item-turno">
+                                <span class="nombre-cliente">${t.nombre}</span>
+                                <span class="hora-turno">${t.horaStr}</span>
+                            </div>`;
+                    });
+                    cajaTurnos.style.display = 'block';
+                } else {
+                    cajaTurnos.style.display = 'none';
+                }
+
+                divServicios.innerHTML = tempServicios + tempServicios;
+                const itemsCount = tempServicios.split('item-servicio').length - 1;
+                divServicios.style.animationDuration = `${itemsCount * 4}s`;
+
+                if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
+                if (!document.getElementById('vid1').src) reproducirSiguiente();
+            } catch (e) { console.log("Update Error"); }
+        }
+
+        function controlarVisibilidad() {
+            const sidebar = document.getElementById('sidebar');
+            setInterval(() => {
+                sidebar.classList.add('barra-oculta');
+                setTimeout(() => { sidebar.classList.remove('barra-oculta'); }, 15000); 
+            }, 60000);
+        }
+
+        function reproducirSiguiente() {
+            if (imagenes.length > 0 && Math.random() < 0.2) mostrarImagen();
+            else mostrarVideo();
+        }
+
+        function mostrarVideo() {
+            const activo = toggle ? document.getElementById('vid1') : document.getElementById('vid2');
+            const inactivo = toggle ? document.getElementById('vid2') : document.getElementById('vid1');
+            if (videos.length === 0) return;
+            activo.src = videos[Math.floor(Math.random() * videos.length)];
+            activo.onloadeddata = () => {
+                activo.play();
+                activo.className = "capa-media visible";
+                inactivo.className = "capa-media";
+                toggle = !toggle;
+            };
+            activo.onended = reproducirSiguiente;
+        }
+
+        function mostrarImagen() {
+            const img = document.getElementById('imgPromo');
+            img.src = imagenes[Math.floor(Math.random() * imagenes.length)];
+            img.className = "capa-media visible";
+            document.getElementById('vid1').className = "capa-media";
+            setTimeout(reproducirSiguiente, 8000); 
+        }
+
+        function reloj() { 
+            const d = new Date();
+            document.getElementById('reloj').innerText = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0'); 
+        }
+        
+        setInterval(reloj, 1000);
+        setInterval(cargarDatos, 30000); 
+        cargarDatos();
+        controlarVisibilidad();
+        reloj();
+    </script>
+</body>
+</html>
