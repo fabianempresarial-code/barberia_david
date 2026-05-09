@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Barber Pro TV - Logo Limpio & Minimalista</title>
+    <title>Barber Pro TV - Infinite Loop Edition</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
         :root { 
             --oro: linear-gradient(45deg, #d4af37 0%, #edcf66 50%, #d4af37 100%);
             --oro-solido: #d4af37;
-            --oscuro-glass: rgba(0, 0, 0, 0.6);
+            --oscuro-glass: rgba(0, 0, 0, 0.7);
             --blanco: #ffffff;
             --glass-borde: rgba(255, 255, 255, 0.15);
             --sombra-texto: 3px 3px 15px rgba(0,0,0,1);
@@ -17,74 +17,85 @@
         * { box-sizing: border-box; cursor: none; }
         body { margin: 0; background: #000; color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
         
-        /* FONDO MULTIMEDIA TOTAL */
+        /* FONDO MULTIMEDIA */
         .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
         .capa-media { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 1.5s ease-in-out; }
         .visible { opacity: 1 !important; z-index: 2; }
 
-        /* RELOJ FLOTANTE */
+        /* RELOJ */
         .reloj-overlay { 
             position: absolute; top: 40px; left: 50px; z-index: 50; 
             font-size: 4.5rem; font-weight: 700; color: white;
             text-shadow: var(--sombra-texto);
         }
 
-        /* CONTENEDOR DE LOGO SIN FONDO (PERMANENTE) */
+        /* LOGO PERMANENTE SIN FONDO */
         .logo-permanente {
-            position: absolute;
-            right: 25px;
-            top: 40px;
-            width: 15%;
-            min-width: 220px;
-            z-index: 150;
-            text-align: center;
+            position: absolute; right: 25px; top: 40px;
+            width: 15%; min-width: 220px; z-index: 150; text-align: center;
         }
-        
         .imagen-logo { 
-            width: 100%; 
-            max-height: 120px; 
-            object-fit: contain; 
-            /* Sombra directa a la forma del logo para que resalte sobre el video */
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)) drop-shadow(0 0 5px rgba(212,175,55,0.3)); 
+            width: 100%; max-height: 120px; object-fit: contain; 
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)); 
         }
 
-        /* BARRA LATERAL DE PRECIOS (OCASIONAL) */
+        /* BARRA LATERAL */
         .barra-lateral { 
-            position: absolute;
-            right: 25px; 
-            top: 180px; /* Debajo del logo */
-            width: 15%; 
-            min-width: 220px; 
-            height: calc(100vh - 260px);
+            position: absolute; right: 25px; top: 180px;
+            width: 15%; min-width: 220px; 
+            height: calc(100vh - 280px); 
             background: var(--oscuro-glass); 
             backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
             border: 1px solid var(--glass-borde);
-            display: flex; flex-direction: column; 
-            padding: 20px 15px;
-            justify-content: space-between; 
             z-index: 100; 
             box-shadow: 0 15px 35px rgba(0,0,0,0.8);
             border-radius: 20px;
+            display: flex; flex-direction: column;
+            overflow: hidden; 
             transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s ease;
         }
 
-        /* Efecto de salida suave */
-        .barra-oculta { opacity: 0; transform: translateX(130%) scale(0.9); pointer-events: none; }
-        
-        /* ESTILO DE SERVICIOS */
-        .lista-servicios { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-        .item-servicio { text-align: center; padding: 10px 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .item-servicio span:first-child { font-size: 0.95rem; color: #ddd; display: block; margin-bottom: 3px; letter-spacing: 1px; }
-        .precio { color: var(--oro-solido); font-weight: 700; font-size: 1.4rem; display: block; }
+        .barra-oculta { opacity: 0; transform: translateX(130%); pointer-events: none; }
 
-        /* QR INTEGRADO */
-        .area-qr { text-align: center; padding-top: 15px; }
-        .area-qr span { font-size: 0.75rem; color: var(--oro-solido); font-weight: 700; display: block; margin-bottom: 8px; }
-        .codigo-qr { width: 100%; max-width: 160px; height: auto; background: white; padding: 10px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
+        /* CONTENEDOR DEL SCROLL INFINITO */
+        .scroll-container {
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+            margin: 10px 0;
+        }
 
-        /* MARQUESINA INFERIOR */
+        .lista-servicios {
+            display: flex; flex-direction: column;
+            width: 100%;
+            animation: scrollInfinito 25s linear infinite;
+        }
+
+        /* La magia del Loop Infinito */
+        @keyframes scrollInfinito {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); } /* Sube hasta la mitad (la lista duplicada) */
+        }
+
+        .item-servicio { 
+            text-align: center; padding: 18px 5px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .item-servicio span:first-child { font-size: 0.95rem; color: #ddd; display: block; margin-bottom: 4px; }
+        .precio { color: var(--oro-solido); font-weight: 700; font-size: 1.5rem; display: block; }
+
+        /* QR FIJO */
+        .area-qr { 
+            text-align: center; padding: 15px; 
+            background: rgba(0,0,0,0.4); 
+            border-top: 1px solid var(--glass-borde);
+        }
+        .area-qr span { font-size: 0.7rem; color: var(--oro-solido); font-weight: 700; display: block; margin-bottom: 5px; }
+        .codigo-qr { width: 110px; height: 110px; background: white; padding: 5px; border-radius: 10px; }
+
+        /* MARQUESINA */
         .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro-solido); color: #000; height: 55px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
-        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 30s linear infinite; font-size: 1.5rem; font-weight: 700; }
+        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 35s linear infinite; font-size: 1.5rem; font-weight: 700; }
         @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
     </style>
 </head>
@@ -97,13 +108,12 @@
     </div>
 
     <div class="reloj-overlay" id="reloj">00:00:00</div>
-
-    <div class="logo-permanente" id="contenedorLogo">
-        <h1 id="nombreBarberia" style="color:var(--oro-solido); text-shadow: var(--sombra-texto);">BARBERÍA</h1>
-    </div>
+    <div class="logo-permanente" id="contenedorLogo"></div>
 
     <div class="barra-lateral" id="sidebar">
-        <div class="lista-servicios" id="contenedorServicios"></div>
+        <div class="scroll-container">
+            <div class="lista-servicios" id="contenedorServicios"></div>
+        </div>
         <div class="area-qr">
             <span>RESERVA TU TURNO</span>
             <img id="qrLink" class="codigo-qr" src="" alt="QR">
@@ -111,7 +121,7 @@
     </div>
 
     <div class="cinta-wrap">
-        <div id="textoCinta" class="cinta-contenido">Cargando experiencia Barber Pro...</div>
+        <div id="textoCinta" class="cinta-contenido">CONECTANDO...</div>
     </div>
 
     <script>
@@ -124,13 +134,12 @@
             return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(numero);
         }
 
-        // CICLO: 35s visible, 15s oculto
         function controlarVisibilidad() {
             const sidebar = document.getElementById('sidebar');
             setInterval(() => {
                 sidebar.classList.add('barra-oculta');
                 setTimeout(() => { sidebar.classList.remove('barra-oculta'); }, 15000); 
-            }, 50000); 
+            }, 60000);
         }
 
         async function cargarDatos() {
@@ -140,6 +149,7 @@
                 const filas = csv.split('\n').slice(1);
                 const divServicios = document.getElementById('contenedorServicios');
                 divServicios.innerHTML = '';
+                let tempServicios = '';
                 let textoPromo = '';
                 videos = []; imagenes = [];
 
@@ -151,7 +161,7 @@
                     const valor = c[2].trim();
 
                     if (tipo === 'servicio') {
-                        divServicios.innerHTML += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
+                        tempServicios += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
                     } else if (tipo === 'video') {
                         videos.push(valor);
                     } else if (tipo === 'imagen') {
@@ -161,13 +171,20 @@
                     } else if (tipo === 'qr') {
                         document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(valor)}`;
                     } else if (tipo === 'logo') {
-                        // LOGO SIN FONDO aplicado aquí
                         document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`;
                     }
                 });
+
+                // CLONACIÓN PARA LOOP INFINITO: Duplicamos el contenido
+                divServicios.innerHTML = tempServicios + tempServicios;
+
+                // Ajuste de velocidad según cantidad de items reales (lista única)
+                const itemsCount = filas.filter(f => f.split(',')[0].trim().toLowerCase() === 'servicio').length;
+                divServicios.style.animationDuration = `${itemsCount * 4}s`;
+
                 if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
                 if (!document.getElementById('vid1').src) reproducirSiguiente();
-            } catch (e) { console.log("Error de sincronización"); }
+            } catch (e) { console.log("Error de datos"); }
         }
 
         function reproducirSiguiente() {
