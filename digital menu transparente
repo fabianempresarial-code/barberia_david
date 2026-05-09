@@ -2,95 +2,89 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Barber Pro TV - Logo Permanente</title>
+    <title>Barber Pro TV - Logo Limpio & Minimalista</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
         :root { 
             --oro: linear-gradient(45deg, #d4af37 0%, #edcf66 50%, #d4af37 100%);
             --oro-solido: #d4af37;
-            --oscuro: rgba(0, 0, 0, 0.7);
+            --oscuro-glass: rgba(0, 0, 0, 0.6);
             --blanco: #ffffff;
             --glass-borde: rgba(255, 255, 255, 0.15);
-            --sombra: 0 10px 40px rgba(0, 0, 0, 0.9);
+            --sombra-texto: 3px 3px 15px rgba(0,0,0,1);
         }
 
         * { box-sizing: border-box; cursor: none; }
         body { margin: 0; background: #000; color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
         
-        /* FONDO TOTAL */
+        /* FONDO MULTIMEDIA TOTAL */
         .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
         .capa-media { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 1.5s ease-in-out; }
         .visible { opacity: 1 !important; z-index: 2; }
 
-        /* RELOJ */
+        /* RELOJ FLOTANTE */
         .reloj-overlay { 
-            position: absolute; top: 30px; left: 40px; z-index: 50; 
-            font-size: 4rem; font-weight: 700; color: white;
-            text-shadow: 3px 3px 15px rgba(0,0,0,1);
+            position: absolute; top: 40px; left: 50px; z-index: 50; 
+            font-size: 4.5rem; font-weight: 700; color: white;
+            text-shadow: var(--sombra-texto);
         }
 
-        /* CONTENEDOR DE LOGO PERMANENTE */
+        /* CONTENEDOR DE LOGO SIN FONDO (PERMANENTE) */
         .logo-permanente {
             position: absolute;
             right: 25px;
-            top: 25px;
+            top: 40px;
             width: 15%;
-            min-width: 200px;
-            z-index: 110; /* Por encima de todo */
-            background: var(--oscuro);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-borde);
-            border-radius: 25px 25px 0 0; /* Redondeado arriba */
-            padding: 20px 15px;
+            min-width: 220px;
+            z-index: 150;
             text-align: center;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
         }
         
-        /* BARRA LATERAL (AHORA SOLO PRECIOS Y QR) */
+        .imagen-logo { 
+            width: 100%; 
+            max-height: 120px; 
+            object-fit: contain; 
+            /* Sombra directa a la forma del logo para que resalte sobre el video */
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)) drop-shadow(0 0 5px rgba(212,175,55,0.3)); 
+        }
+
+        /* BARRA LATERAL DE PRECIOS (OCASIONAL) */
         .barra-lateral { 
             position: absolute;
             right: 25px; 
-            top: 145px; /* Comienza justo debajo del logo */
+            top: 180px; /* Debajo del logo */
             width: 15%; 
-            min-width: 200px; 
-            height: calc(100vh - 220px); /* Ajuste para que no choque con la marquesina */
-            background: var(--oscuro); 
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            min-width: 220px; 
+            height: calc(100vh - 260px);
+            background: var(--oscuro-glass); 
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
             border: 1px solid var(--glass-borde);
-            border-top: none; /* Unión visual con el logo */
             display: flex; flex-direction: column; 
-            padding: 10px 15px 25px 15px;
+            padding: 20px 15px;
             justify-content: space-between; 
             z-index: 100; 
-            box-shadow: var(--sombra);
-            border-radius: 0 0 25px 25px; /* Redondeado abajo */
-            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            border-radius: 20px;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s ease;
         }
 
-        .barra-oculta { opacity: 0; transform: translateY(30px) scale(0.95); pointer-events: none; }
+        /* Efecto de salida suave */
+        .barra-oculta { opacity: 0; transform: translateX(130%) scale(0.9); pointer-events: none; }
         
-        .imagen-logo { width: 100%; max-height: 80px; object-fit: contain; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); }
-        
-        /* SERVICIOS */
+        /* ESTILO DE SERVICIOS */
         .lista-servicios { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-        .item-servicio { text-align: center; padding: 8px 5px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .item-servicio span:first-child { font-size: 0.85rem; color: #ccc; display: block; margin-bottom: 3px; }
-        .precio { color: var(--oro-solido); font-weight: 700; font-size: 1.25rem; display: block; }
+        .item-servicio { text-align: center; padding: 10px 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .item-servicio span:first-child { font-size: 0.95rem; color: #ddd; display: block; margin-bottom: 3px; letter-spacing: 1px; }
+        .precio { color: var(--oro-solido); font-weight: 700; font-size: 1.4rem; display: block; }
 
-        /* QR AGRANDADO */
-        .area-qr { 
-            text-align: center; 
-            padding: 12px 5px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 15px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-        .area-qr span { font-size: 0.7rem; color: var(--oro-solido); letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 8px; }
-        .codigo-qr { width: 100%; max-width: 160px; height: auto; aspect-ratio: 1/1; background: white; padding: 8px; border-radius: 10px; }
+        /* QR INTEGRADO */
+        .area-qr { text-align: center; padding-top: 15px; }
+        .area-qr span { font-size: 0.75rem; color: var(--oro-solido); font-weight: 700; display: block; margin-bottom: 8px; }
+        .codigo-qr { width: 100%; max-width: 160px; height: auto; background: white; padding: 10px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
 
-        /* MARQUESINA */
-        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro-solido); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
-        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 30s linear infinite; font-size: 1.4rem; font-weight: 700; }
+        /* MARQUESINA INFERIOR */
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro-solido); color: #000; height: 55px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
+        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 30s linear infinite; font-size: 1.5rem; font-weight: 700; }
         @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
     </style>
 </head>
@@ -105,20 +99,19 @@
     <div class="reloj-overlay" id="reloj">00:00:00</div>
 
     <div class="logo-permanente" id="contenedorLogo">
-        <h1 id="nombreBarberia" style="color:var(--oro-solido); text-align:center; font-size: 1.2rem; margin:0; letter-spacing: 3px;">BARBERÍA</h1>
+        <h1 id="nombreBarberia" style="color:var(--oro-solido); text-shadow: var(--sombra-texto);">BARBERÍA</h1>
     </div>
 
     <div class="barra-lateral" id="sidebar">
         <div class="lista-servicios" id="contenedorServicios"></div>
-        
         <div class="area-qr">
-            <span>ESCANEA Y AGENDA</span>
+            <span>RESERVA TU TURNO</span>
             <img id="qrLink" class="codigo-qr" src="" alt="QR">
         </div>
     </div>
 
     <div class="cinta-wrap">
-        <div id="textoCinta" class="cinta-contenido">Sincronizando barbería...</div>
+        <div id="textoCinta" class="cinta-contenido">Cargando experiencia Barber Pro...</div>
     </div>
 
     <script>
@@ -131,12 +124,13 @@
             return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(numero);
         }
 
+        // CICLO: 35s visible, 15s oculto
         function controlarVisibilidad() {
             const sidebar = document.getElementById('sidebar');
             setInterval(() => {
                 sidebar.classList.add('barra-oculta');
                 setTimeout(() => { sidebar.classList.remove('barra-oculta'); }, 15000); 
-            }, 45000); 
+            }, 50000); 
         }
 
         async function cargarDatos() {
@@ -167,15 +161,13 @@
                     } else if (tipo === 'qr') {
                         document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(valor)}`;
                     } else if (tipo === 'logo') {
+                        // LOGO SIN FONDO aplicado aquí
                         document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`;
-                    } else if (tipo === 'nombre') {
-                        const h1 = document.getElementById('nombreBarberia');
-                        if (h1) h1.innerText = valor;
                     }
                 });
                 if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
                 if (!document.getElementById('vid1').src) reproducirSiguiente();
-            } catch (e) { console.log("Error"); }
+            } catch (e) { console.log("Error de sincronización"); }
         }
 
         function reproducirSiguiente() {
@@ -192,7 +184,6 @@
                 activo.play();
                 activo.className = "capa-media visible";
                 inactivo.className = "capa-media";
-                document.getElementById('imgPromo').className = "capa-media";
                 toggle = !toggle;
             };
             activo.onended = reproducirSiguiente;
@@ -203,11 +194,11 @@
             img.src = imagenes[Math.floor(Math.random() * imagenes.length)];
             img.className = "capa-media visible";
             document.getElementById('vid1').className = "capa-media";
-            document.getElementById('vid2').className = "capa-media";
             setTimeout(reproducirSiguiente, 8000); 
         }
 
         function reloj() { document.getElementById('reloj').innerText = new Date().toLocaleTimeString('es-ES'); }
+        
         setInterval(reloj, 1000);
         setInterval(cargarDatos, 60000); 
         cargarDatos();
