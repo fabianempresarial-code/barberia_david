@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Barber Pro TV - Multimedia Dinámica</title>
+    <title>Barber Pro TV - Transiciones Suaves</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
         :root { --oro: #d4af37; --oscuro: #0a0a0a; --gris: #151515; --blanco: #ffffff; }
@@ -13,12 +13,24 @@
         
         /* Contenedor Multimedia */
         .contenedor-media { position: relative; background: #000; border-right: 3px solid var(--oro); overflow: hidden; }
-        #videoFondo, #imagenPromo { width: 100%; height: 100%; object-fit: cover; position: absolute; z-index: 1; transition: opacity 1s ease-in-out; }
-        #imagenPromo { opacity: 0; z-index: 2; }
         
-        .reloj-overlay { position: absolute; top: 40px; left: 40px; z-index: 10; font-size: 4.5rem; font-weight: 700; text-shadow: 0px 4px 15px rgba(0,0,0,0.9); }
+        /* Estilo para los dos videos y la imagen de promo */
+        .capa-media { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            position: absolute; 
+            top: 0; left: 0;
+            opacity: 0; 
+            transition: opacity 1.5s ease-in-out; /* Controla la suavidad del fundido */
+        }
         
-        .barra-lateral { background: var(--gris); display: flex; flex-direction: column; padding: 30px 20px; justify-content: space-between; z-index: 10; box-shadow: inset 5px 0 15px rgba(0,0,0,0.5); }
+        .visible { opacity: 1 !important; z-index: 2; }
+        .oculto { opacity: 0 !important; z-index: 1; }
+
+        .reloj-overlay { position: absolute; top: 40px; left: 40px; z-index: 20; font-size: 4.5rem; font-weight: 700; text-shadow: 0px 4px 15px rgba(0,0,0,0.9); }
+        
+        .barra-lateral { background: var(--gris); display: flex; flex-direction: column; padding: 30px 20px; justify-content: space-between; z-index: 30; box-shadow: inset 5px 0 15px rgba(0,0,0,0.5); }
         .imagen-logo { width: 100%; max-height: 120px; object-fit: contain; margin-bottom: 5px; }
         
         .item-servicio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 1.2rem; border-bottom: 1px solid #222; padding-bottom: 5px; }
@@ -27,7 +39,7 @@
         .area-qr { text-align: center; padding: 15px; border: 1px solid var(--oro); border-radius: 4px; background: rgba(0,0,0,0.4); }
         .codigo-qr { width: 130px; height: 130px; background: white; padding: 5px; margin-top: 10px; border-radius: 4px; }
 
-        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 20; }
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 40; }
         .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 35s linear infinite; font-size: 1.3rem; font-weight: 700; }
         @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
     </style>
@@ -35,45 +47,44 @@
 <body>
 
     <div class="grid-principal">
-        <div class="contenedor-media">
+        <div class="contenedor-media" id="player">
             <div class="reloj-overlay" id="reloj">00:00:00</div>
-            <video id="videoFondo" autoplay muted playsinline></video>
-            <img id="imagenPromo" src="" alt="Promoción">
+            <video id="vid1" class="capa-media" muted playsinline></video>
+            <video id="vid2" class="capa-media" muted playsinline></video>
+            <img id="imgPromo" class="capa-media" src="" alt="Promo">
         </div>
 
         <div class="barra-lateral">
             <div id="contenedorLogo"><h1 style="color:var(--oro); text-align:center;">BARBERÍA</h1></div>
             <div class="lista-servicios" id="contenedorServicios"></div>
             <div class="area-qr">
-                <span style="font-size: 0.8rem; letter-spacing: 2px;">ESCANEAME</span><br>
+                <span style="font-size: 0.8rem; letter-spacing: 2px;">RESERVA ONLINE</span><br>
                 <img id="qrLink" class="codigo-qr" src="" alt="QR">
             </div>
         </div>
     </div>
 
     <div class="cinta-wrap">
-        <div id="textoCinta" class="cinta-contenido">CARGANDO...</div>
+        <div id="textoCinta" class="cinta-contenido">CONECTANDO...</div>
     </div>
 
     <script>
         const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRYIi0mJg47rolW4sQTFKPWkwcg2hEmfOL2ebMW7qQpp9zf08YaUqA38PehyDxONS_PRajW1eHAdk2d/pub?output=csv';
 
-        let listaVideos = [];
-        let listaImagenes = [];
-        let indiceVideoActual = 0;
-        let mostrandoPromo = false;
+        let videos = [];
+        let imagenes = [];
+        let toggle = true; // Para alternar entre vid1 y vid2
 
         async function cargarDatos() {
             try {
-                const r = await fetch(urlHoja + '&cache=' + new Date().getTime());
+                const r = await fetch(urlHoja + '&v=' + Date.now());
                 const csv = await r.text();
                 const filas = csv.split('\n').slice(1);
 
                 const divServicios = document.getElementById('contenedorServicios');
                 divServicios.innerHTML = '';
-                let textoPublicidad = '';
-                listaVideos = [];
-                listaImagenes = [];
+                let textoPromo = '';
+                videos = []; imagenes = [];
 
                 filas.forEach(f => {
                     const c = f.split(',');
@@ -85,11 +96,11 @@
                     if (tipo === 'servicio') {
                         divServicios.innerHTML += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${valor}</span></div>`;
                     } else if (tipo === 'video') {
-                        listaVideos.push(valor);
+                        videos.push(valor);
                     } else if (tipo === 'imagen') {
-                        listaImagenes.push(valor);
+                        imagenes.push(valor);
                     } else if (tipo === 'promo') {
-                        textoPublicidad += `${valor}  •  `;
+                        textoPromo += `${valor}  •  `;
                     } else if (tipo === 'qr') {
                         document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(valor)}`;
                     } else if (tipo === 'logo') {
@@ -97,43 +108,49 @@
                     }
                 });
 
-                if (textoPublicidad) document.getElementById('textoCinta').innerText = textoPublicidad;
-                if (!mostrandoPromo) reproducirSiguienteVideo();
+                if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
+                if (!document.getElementById('vid1').src && !document.getElementById('vid2').src) reproducirSiguiente();
 
-            } catch (e) { console.error("Error cargando Sheets", e); }
+            } catch (e) { console.log("Error de red"); }
         }
 
-        function reproducirSiguienteVideo() {
-            if (listaVideos.length === 0) return;
-            const v = document.getElementById('videoFondo');
-            indiceVideoActual = Math.floor(Math.random() * listaVideos.length);
-            v.src = listaVideos[indiceVideoActual];
-            v.style.opacity = 1;
-            document.getElementById('imagenPromo').style.opacity = 0;
-            v.play();
-        }
-
-        // Lógica de rotación: Al terminar un video, hay chance de mostrar una imagen o seguir con otro video
-        document.getElementById('videoFondo').onended = () => {
-            if (listaImagenes.length > 0 && Math.random() > 0.5) { // 50% de probabilidad de mostrar promo
-                mostrarPromocion();
+        function reproducirSiguiente() {
+            // Decidir si mostrar video o imagen de promo (80% video / 20% imagen)
+            if (imagenes.length > 0 && Math.random() < 0.2) {
+                mostrarImagen();
             } else {
-                reproducirSiguienteVideo();
+                mostrarVideo();
             }
-        };
+        }
 
-        function mostrarPromocion() {
-            mostrandoPromo = true;
-            const img = document.getElementById('imagenPromo');
-            const v = document.getElementById('videoFondo');
-            img.src = listaImagenes[Math.floor(Math.random() * listaImagenes.length)];
-            img.style.opacity = 1;
-            v.style.opacity = 0;
-            
-            setTimeout(() => {
-                mostrandoPromo = false;
-                reproducirSiguienteVideo();
-            }, 8000); // La imagen se queda 8 segundos
+        function mostrarVideo() {
+            const activo = toggle ? document.getElementById('vid1') : document.getElementById('vid2');
+            const inactivo = toggle ? document.getElementById('vid2') : document.getElementById('vid1');
+            const img = document.getElementById('imgPromo');
+
+            activo.src = videos[Math.floor(Math.random() * videos.length)];
+            activo.onloadeddata = () => {
+                activo.play();
+                activo.className = "capa-media visible";
+                inactivo.className = "capa-media oculto";
+                img.className = "capa-media oculto";
+                toggle = !toggle;
+            };
+
+            activo.onended = reproducirSiguiente;
+        }
+
+        function mostrarImagen() {
+            const img = document.getElementById('imgPromo');
+            const v1 = document.getElementById('vid1');
+            const v2 = document.getElementById('vid2');
+
+            img.src = imagenes[Math.floor(Math.random() * imagenes.length)];
+            img.className = "capa-media visible";
+            v1.className = "capa-media oculto";
+            v2.className = "capa-media oculto";
+
+            setTimeout(reproducirSiguiente, 7000); // Duración de la imagen: 7 seg
         }
 
         function reloj() {
@@ -141,8 +158,9 @@
         }
 
         setInterval(reloj, 1000);
-        setInterval(cargarDatos, 60000); // Busca cambios en el Sheet cada minuto
+        setInterval(cargarDatos, 60000); 
         cargarDatos();
+        reloj();
     </script>
 </body>
 </html>
