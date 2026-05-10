@@ -17,12 +17,10 @@
         * { box-sizing: border-box; cursor: none; }
         body { margin: 0; background: #000; color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
         
-        /* MULTIMEDIA FONDO */
         .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
         .capa-media { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 1.5s ease-in-out; }
         .visible { opacity: 1 !important; z-index: 2; }
 
-        /* HEADER IZQUIERDO: RELOJ Y TURNOS */
         .contenedor-izquierda { 
             position: absolute; top: 40px; left: 40px; z-index: 100; 
             display: flex; flex-direction: column; gap: 15px; width: 280px;
@@ -33,7 +31,6 @@
             text-shadow: var(--sombra-texto); line-height: 1; margin-bottom: 5px;
         }
 
-        /* CAJA DE TURNOS */
         .caja-turnos {
             background: var(--oscuro-glass);
             backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
@@ -56,14 +53,12 @@
         .item-turno .hora-turno { font-weight: 700; color: var(--oro-solido); font-size: 1rem; }
         .item-turno .nombre-cliente { font-size: 0.85rem; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 
-        /* LOGO DERECHA */
         .logo-permanente {
             position: absolute; right: 25px; top: 40px;
             width: 15%; min-width: 220px; z-index: 150; text-align: center;
         }
         .imagen-logo { width: 100%; max-height: 110px; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)); }
 
-        /* BARRA PRECIOS SCROLL */
         .barra-lateral { 
             position: absolute; right: 25px; top: 170px;
             width: 15%; min-width: 220px; height: calc(100vh - 270px);
@@ -84,7 +79,6 @@
         .area-qr { text-align: center; padding: 15px; background: rgba(0,0,0,0.4); border-top: 1px solid var(--glass-borde); }
         .codigo-qr { width: 100px; height: 100px; background: white; padding: 5px; border-radius: 10px; }
 
-        /* MARQUESINA */
         .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro-solido); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
         .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 35s linear infinite; font-size: 1.4rem; font-weight: 700; }
         @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
@@ -120,7 +114,7 @@
     </div>
 
     <div class="cinta-wrap">
-        <div id="textoCinta" class="cinta-contenido">SINCRONIZANDO...</div>
+        <div id="textoCinta" class="cinta-contenido">CARGANDO...</div>
     </div>
 
     <script>
@@ -149,18 +143,18 @@
                 let textoPromo = '';
                 let arrayTurnos = [];
                 
-                // Reiniciamos arrays multimedia para evitar duplicados en cada carga
                 videos = []; 
                 imagenes = [];
 
                 const ahora = new Date();
-                const horaActualNum = ahora.getHours() * 100 + ahora.getMinutes();
+                const minActuales = ahora.getHours() * 60 + ahora.getMinutes();
 
                 filas.forEach(f => {
-                    const c = f.split(',');
-                    if (c.length < 4) return; // Validación: ID, Tipo, Nombre, Valor
+                    // Limpiamos comillas y espacios del CSV
+                    const c = f.replace(/"/g, "").split(',');
+                    if (c.length < 4) return;
 
-                    // NUEVOS ÍNDICES AJUSTADOS A LA COLUMNA "ID"
+                    // ÍNDICES: 0:id, 1:tipo, 2:nombre, 3:valor
                     const tipo = c[1] ? c[1].trim().toLowerCase() : "";
                     const nombre = c[2] ? c[2].trim() : "";
                     const valor = c[3] ? c[3].trim() : "";
@@ -168,53 +162,49 @@
                     if (tipo === 'servicio') {
                         tempServicios += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
                     } else if (tipo === 'turno') {
-                        const horaLimpia = parseInt(valor.replace(":", ""));
-                        if (!isNaN(horaLimpia) && horaLimpia >= horaActualNum) {
-                            arrayTurnos.push({ nombre, horaStr: valor, horaNum: horaLimpia });
+                        // Lógica de hora mejorada para AppSheet (24h o 12h)
+                        let [hStr, mStr] = valor.split(':');
+                        let h = parseInt(hStr);
+                        let m = parseInt(mStr);
+                        
+                        if (valor.toLowerCase().includes('pm') && h < 12) h += 12;
+                        if (valor.toLowerCase().includes('am') && h === 12) h = 0;
+                        
+                        const minTurno = h * 60 + m;
+                        // Mostrar turnos actuales o futuros (margen de 10 min de retraso)
+                        if (!isNaN(minTurno) && minTurno >= (minActuales - 10)) {
+                            arrayTurnos.push({ nombre, horaStr: valor.replace(/(am|pm)/gi, ""), minTotal: minTurno });
                         }
-                    } else if (tipo === 'video') { 
-                        if(valor) videos.push(valor); 
-                    } else if (tipo === 'imagen') { 
-                        if(valor) imagenes.push(valor); 
-                    } else if (tipo === 'promo') { 
-                        textoPromo += `${valor}  •  `; 
-                    } else if (tipo === 'qr') { 
+                    } else if (tipo === 'video') { if(valor) videos.push(valor); } 
+                    else if (tipo === 'imagen') { if(valor) imagenes.push(valor); } 
+                    else if (tipo === 'promo') { textoPromo += `${valor}  •  `; } 
+                    else if (tipo === 'qr') { 
                         document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(valor)}`; 
                     } else if (tipo === 'logo') { 
                         document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`; 
                     }
                 });
 
-                // LOGICA DE TURNOS: Ordenar por hora y tomar solo los primeros 10
-                arrayTurnos.sort((a, b) => a.horaNum - b.horaNum);
+                arrayTurnos.sort((a, b) => a.minTotal - b.minTotal);
                 const top10 = arrayTurnos.slice(0, 10);
 
                 if (top10.length > 0) {
                     top10.forEach(t => {
-                        divTurnos.innerHTML += `
-                            <div class="item-turno">
-                                <span class="nombre-cliente">${t.nombre}</span>
-                                <span class="hora-turno">${t.horaStr}</span>
-                            </div>`;
+                        divTurnos.innerHTML += `<div class="item-turno"><span class="nombre-cliente">${t.nombre}</span><span class="hora-turno">${t.horaStr}</span></div>`;
                     });
                     cajaTurnos.style.display = 'block';
                 } else {
                     cajaTurnos.style.display = 'none';
                 }
 
-                // Scroll infinito de servicios
                 divServicios.innerHTML = tempServicios + tempServicios;
                 const itemsCount = (tempServicios.match(/item-servicio/g) || []).length;
                 divServicios.style.animationDuration = `${itemsCount * 4}s`;
 
                 if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
-                
-                // Iniciar reproducción si no hay nada sonando
                 if (!document.getElementById('vid1').src && videos.length > 0) reproducirSiguiente();
                 
-            } catch (e) { 
-                console.log("Update Error", e); 
-            }
+            } catch (e) { console.log("Error de conexión con Sheets", e); }
         }
 
         function controlarVisibilidad() {
@@ -234,7 +224,6 @@
             const activo = toggle ? document.getElementById('vid1') : document.getElementById('vid2');
             const inactivo = toggle ? document.getElementById('vid2') : document.getElementById('vid1');
             if (videos.length === 0) return;
-            
             activo.src = videos[Math.floor(Math.random() * videos.length)];
             activo.onloadeddata = () => {
                 activo.play();
@@ -250,7 +239,6 @@
         function mostrarImagen() {
             const img = document.getElementById('imgPromo');
             if (imagenes.length === 0) return;
-            
             img.src = imagenes[Math.floor(Math.random() * imagenes.length)];
             img.className = "capa-media visible";
             document.getElementById('vid1').className = "capa-media";
@@ -263,7 +251,6 @@
             document.getElementById('reloj').innerText = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0'); 
         }
         
-        // Ejecución inicial y ciclos
         setInterval(reloj, 1000);
         setInterval(cargarDatos, 30000); 
         cargarDatos();
