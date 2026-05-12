@@ -6,139 +6,87 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
     <style>
         :root { 
-            /* Paleta Nail Spa: Rosa Soft, Oro Rosa y Blanco */
             --rosa-principal: #fce4ec;
             --rosa-fuerte: #f06292;
-            --oro-rosa: linear-gradient(45deg, #e5b2ca 0%, #d291bc 50%, #e5b2ca 100%);
             --oro-rosa-solido: #d291bc;
-            --oscuro-glass: rgba(255, 255, 255, 0.8);
+            --oscuro-glass: rgba(255, 255, 255, 0.85);
             --texto-oscuro: #4a4a4a;
             --glass-borde: rgba(240, 98, 146, 0.2);
             --sombra-soft: 0 8px 32px rgba(0,0,0,0.1);
         }
 
         * { box-sizing: border-box; cursor: none; }
-        body { 
-            margin: 0; 
-            background: #fff; 
-            color: var(--texto-oscuro); 
-            font-family: 'Montserrat', sans-serif; 
-            overflow: hidden; 
-            text-transform: uppercase; 
-        }
+        body { margin: 0; background: #fff; color: var(--texto-oscuro); font-family: 'Montserrat', sans-serif; overflow: hidden; text-transform: uppercase; }
         
-        .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #fff; }
+        .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; overflow: hidden; }
         
         .capa-media { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: cover; 
-            position: absolute; 
-            opacity: 0; 
-            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%; height: 100%; object-fit: cover; 
+            position: absolute; opacity: 0; 
+            transition: opacity 1.5s ease-in-out;
             transform: translateZ(0);
-            will-change: opacity;
-            backface-visibility: hidden;
+            will-change: opacity, transform;
         }
         
         .visible { opacity: 1 !important; z-index: 2; }
 
-        /* Flash de Turno Estilo Spa */
+        /* Animación Zoom para Diseños */
+        .efecto-zoom {
+            animation: zoomLento 12s infinite alternate ease-in-out;
+        }
+
+        @keyframes zoomLento {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+
         #flashTurno {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(252, 228, 236, 0.95);
             z-index: 2000; display: none; flex-direction: column;
             justify-content: center; align-items: center; text-align: center;
-            animation: fadeIn 0.6s ease-out;
         }
-        #flashTurno h1 { 
-            font-family: 'Playfair Display', serif; 
-            font-size: 7rem; margin: 0; color: var(--rosa-fuerte); 
-            text-shadow: 2px 2px 10px rgba(0,0,0,0.05); 
-        }
-        #flashTurno h2 { 
-            font-size: 3rem; color: #fff; background: var(--oro-rosa-solido); 
-            padding: 15px 50px; border-radius: 100px; font-weight: 300;
-        }
+        #flashTurno h1 { font-family: 'Playfair Display', serif; font-size: 7rem; margin: 0; color: var(--rosa-fuerte); }
+        #flashTurno h2 { font-size: 3rem; color: #fff; background: var(--oro-rosa-solido); padding: 15px 50px; border-radius: 100px; }
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .contenedor-izquierda { 
-            position: absolute; top: 40px; left: 40px; z-index: 100; 
-            display: flex; flex-direction: column; gap: 20px; width: 450px;
-        }
-        .header-info {
-            display: flex; align-items: baseline; gap: 20px;
-            text-shadow: 2px 2px 8px rgba(255,255,255,0.8);
-        }
-        .reloj-overlay { font-size: 5rem; font-weight: 700; color: var(--rosa-fuerte); line-height: 1; }
-        .clima-header { font-size: 2.2rem; font-weight: 400; color: var(--texto-oscuro); }
-
+        .contenedor-izquierda { position: absolute; top: 40px; left: 40px; z-index: 100; display: flex; flex-direction: column; gap: 20px; width: 450px; }
+        .header-info { display: flex; align-items: baseline; gap: 20px; }
+        .reloj-overlay { font-size: 5rem; font-weight: 700; color: var(--rosa-fuerte); line-height: 1; text-shadow: 0 0 20px white; }
+        
         .caja-turnos {
             background: var(--oscuro-glass); backdrop-filter: blur(15px); 
             border: 1px solid var(--glass-borde); border-radius: 30px; padding: 25px;
             box-shadow: var(--sombra-soft); width: 360px;
         }
-        .caja-turnos h2 { 
-            margin: 0 0 15px 0; font-size: 1.2rem; color: var(--rosa-fuerte); 
-            border-bottom: 2px solid var(--rosa-principal); padding-bottom: 10px;
-            letter-spacing: 4px; text-align: center;
-        }
+        .caja-turnos h2 { margin: 0 0 15px 0; font-size: 1.2rem; color: var(--rosa-fuerte); border-bottom: 2px solid var(--rosa-principal); padding-bottom: 10px; text-align: center; }
         .lista-turnos { display: flex; flex-direction: column; gap: 12px; }
-        .item-turno { 
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(255,255,255,0.5); padding: 12px 20px; border-radius: 15px;
-            border-left: 5px solid var(--rosa-principal); transition: all 0.4s ease;
-        }
-        
-        .turno-activo {
-            background: var(--rosa-fuerte); 
-            color: white;
-            border-left: 8px solid var(--rosa-principal);
-            transform: scale(1.05);
-            box-shadow: 0 5px 15px rgba(240, 98, 146, 0.3);
-        }
+        .item-turno { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 15px; border-left: 5px solid var(--rosa-principal); }
+        .turno-activo { background: var(--rosa-fuerte); color: white; transform: scale(1.05); }
 
         .logo-permanente { position: absolute; right: 30px; top: 40px; width: 16%; min-width: 220px; z-index: 150; }
-        .imagen-logo { width: 100%; max-height: 130px; object-fit: contain; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.05)); }
+        .imagen-logo { width: 100%; max-height: 130px; object-fit: contain; }
 
         .barra-lateral { 
-            position: absolute; right: 30px; top: 190px;
-            width: 16%; min-width: 240px; height: calc(100vh - 300px);
-            background: var(--oscuro-glass); backdrop-filter: blur(20px); 
+            position: absolute; right: 30px; top: 190px; width: 16%; min-width: 240px; 
+            height: calc(100vh - 300px); background: var(--oscuro-glass); backdrop-filter: blur(20px); 
             border: 1px solid var(--glass-borde); z-index: 100; border-radius: 30px;
             display: flex; flex-direction: column; overflow: hidden;
-            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
+            transition: transform 1s ease, opacity 0.8s ease;
         }
         .barra-oculta { opacity: 0; transform: translateX(120%); }
 
         .scroll-container { flex-grow: 1; overflow: hidden; position: relative; }
-        .lista-servicios { 
-            display: flex; flex-direction: column; width: 100%; position: absolute; 
-            animation: scrollInfinito 30s linear infinite;
-        }
+        .lista-servicios { display: flex; flex-direction: column; width: 100%; position: absolute; animation: scrollInfinito 30s linear infinite; }
         @keyframes scrollInfinito { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
 
-        .item-servicio { 
-            text-align: center; padding: 25px 10px; 
-            border-bottom: 1px solid var(--rosa-principal); 
-        }
-        .item-servicio span:first-child { font-size: 0.9rem; letter-spacing: 1px; color: #666; }
-        .precio { color: var(--rosa-fuerte); font-weight: 700; font-size: 1.6rem; display: block; margin-top: 5px; }
+        .item-servicio { text-align: center; padding: 25px 10px; border-bottom: 1px solid var(--rosa-principal); }
+        .precio { color: var(--rosa-fuerte); font-weight: 700; font-size: 1.6rem; display: block; }
 
         .area-qr { text-align: center; padding: 20px; background: rgba(255,255,255,0.4); border-top: 1px solid var(--rosa-principal); }
-        .codigo-qr { width: 120px; height: 120px; padding: 8px; border-radius: 15px; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .codigo-qr { width: 110px; height: 110px; padding: 5px; background: white; border-radius: 10px; }
 
-        .cinta-wrap { 
-            position: absolute; bottom: 0; width: 100%; 
-            background: var(--rosa-fuerte); color: #fff; 
-            height: 55px; overflow: hidden; display: flex; align-items: center; z-index: 120;
-            box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
-        }
-        .cinta-contenido { 
-            white-space: nowrap; display: inline-block; animation: marquesina 40s linear infinite; 
-            font-size: 1.4rem; font-weight: 500; letter-spacing: 2px;
-        }
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--rosa-fuerte); color: #fff; height: 55px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
+        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 40s linear infinite; font-size: 1.4rem; font-weight: 500; }
         @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
     </style>
 </head>
@@ -146,7 +94,7 @@
 
     <div id="flashTurno">
         <h2>SIGUIENTE CITA</h2>
-        <h1 id="clienteFlash">PRINCESA</h1>
+        <h1 id="clienteFlash">...</h1>
     </div>
 
     <div class="contenedor-media" id="player">
@@ -172,7 +120,6 @@
         <div class="scroll-container">
             <div class="lista-servicios" id="contenedorServicios"></div>
         </div>
-        
         <div class="area-qr">
             <span style="font-size: 0.8rem; display: block; margin-bottom: 10px; font-weight: bold; color: var(--rosa-fuerte);">AGENDAR CITA</span>
             <img id="qrLink" class="codigo-qr" src="" alt="QR">
@@ -180,13 +127,12 @@
     </div>
 
     <div class="cinta-wrap">
-        <div id="textoCinta" class="cinta-contenido">BIENVENIDAS A NUESTRO NAIL SPA... DISFRUTA TU EXPERIENCIA...</div>
+        <div id="textoCinta" class="cinta-contenido">BIENVENIDAS A NUESTRO NAIL SPA...</div>
     </div>
 
     <script>
-        // MANTENIENDO LÓGICA ORIGINAL
         const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScWoto6QOtGiq3apO3uCdsv7O8c4iNEa4SAWRzTWwLsn1gNjd09KV0kjpcZUHzzKw7hoGCs-L4t_Xx/pub?output=csv';
-        let videos = [], imagenes = [], toggle = true;
+        let videos = [], imagenes = [], disenos = [], toggle = true;
         let ultimoTurnoFlasheado = null;
 
         async function actualizarClima() {
@@ -208,6 +154,7 @@
                 const r = await fetch(urlHoja + '&v=' + Date.now());
                 const csv = await r.text();
                 const filas = csv.split('\n').slice(1);
+                
                 const divServicios = document.getElementById('contenedorServicios');
                 const divTurnos = document.getElementById('listaTurnos');
                 const cajaTurnos = document.getElementById('cajaTurnos');
@@ -217,7 +164,7 @@
                 let tempServicios = '';
                 let textoPromo = '';
                 let arrayTurnos = [];
-                videos = []; imagenes = [];
+                videos = []; imagenes = []; disenos = [];
 
                 const ahora = new Date();
                 const dActual = ahora.getDate();
@@ -228,10 +175,14 @@
                 filas.forEach(f => {
                     const c = f.split(',').map(item => item.replace(/"/g, "").trim());
                     if (c.length < 4) return;
+                    
                     const tipo = c[1] ? c[1].toLowerCase() : "";
                     const nombre = c[2] || "";
                     const valor = c[3] || "";
                     const fechaFila = c[4] || "";
+                    const urlDiseno = c[7] || ""; // Columna H (Diseños)
+
+                    if (urlDiseno.startsWith('http')) disenos.push(urlDiseno);
 
                     if (tipo === 'servicio') {
                         tempServicios += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
@@ -241,10 +192,10 @@
                             const dFila = parseInt(partes[0]), mFila = parseInt(partes[1]);
                             const aFila = partes[2] ? parseInt(partes[2]) : aActual;
                             if (dFila === dActual && mFila === mActual && aFila === aActual) {
-                                let [hStr, mStr] = valor.split(':');
-                                let h = parseInt(hStr), m = parseInt(mStr);
-                                if (valor.toLowerCase().includes('p.m.') || valor.toLowerCase().includes('pm')) { if (h < 12) h += 12; }
-                                if ((valor.toLowerCase().includes('a.m.') || valor.toLowerCase().includes('am')) && h === 12) h = 0;
+                                let timeParts = valor.split(':');
+                                let h = parseInt(timeParts[0]), m = parseInt(timeParts[1]);
+                                if (valor.toLowerCase().includes('p.m.') && h < 12) h += 12;
+                                if (valor.toLowerCase().includes('a.m.') && h === 12) h = 0;
                                 const minTurno = h * 60 + m;
                                 if (!isNaN(minTurno) && minTurno > (minAhora - 10)) {
                                     arrayTurnos.push({ nombre, horaStr: valor.replace(/(a\.m\.|p\.m\.|am|pm)/gi, "").trim(), minTotal: minTurno });
@@ -266,14 +217,14 @@
                             lanzarFlash(t.nombre);
                             ultimoTurnoFlasheado = t.nombre + t.minTotal;
                         }
-                        divTurnos.innerHTML += `<div class="item-turno ${esInminente ? 'turno-activo' : ''}"><span class="nombre-cliente">${t.nombre}</span><span class="hora-turno">${t.horaStr}</span></div>`;
+                        divTurnos.innerHTML += `<div class="item-turno ${esInminente ? 'turno-activo' : ''}"><span>${t.nombre}</span><span>${t.horaStr}</span></div>`;
                     });
                     cajaTurnos.style.display = 'block';
                 } else { cajaTurnos.style.display = 'none'; }
 
                 divServicios.innerHTML = tempServicios + tempServicios;
                 if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
-                if (!document.getElementById('vid1').src && videos.length > 0) reproducirSiguiente();
+                if (!document.getElementById('vid1').src && (videos.length > 0 || disenos.length > 0)) reproducirSiguiente();
             } catch (e) { console.error("Error cargando datos:", e); }
         }
 
@@ -285,14 +236,17 @@
         }
 
         function reproducirSiguiente() {
-            if (imagenes.length > 0 && Math.random() < 0.2) mostrarImagen();
+            const azar = Math.random();
+            // 40% probabilidad de ver un diseño, 40% video, 20% imagen promo
+            if (disenos.length > 0 && azar < 0.4) mostrarDiseno();
+            else if (imagenes.length > 0 && azar < 0.6) mostrarImagen();
             else mostrarVideo();
         }
 
         function mostrarVideo() {
             const activo = toggle ? document.getElementById('vid1') : document.getElementById('vid2');
             const inactivo = toggle ? document.getElementById('vid2') : document.getElementById('vid1');
-            if (videos.length === 0) return;
+            if (videos.length === 0) { reproducirSiguiente(); return; }
             activo.src = videos[Math.floor(Math.random() * videos.length)];
             activo.onloadeddata = () => {
                 activo.play();
@@ -307,9 +261,19 @@
 
         function mostrarImagen() {
             const img = document.getElementById('imgPromo');
-            if (imagenes.length === 0) return;
+            if (imagenes.length === 0) { reproducirSiguiente(); return; }
             img.src = imagenes[Math.floor(Math.random() * imagenes.length)];
-            img.className = "capa-media visible";
+            img.className = "capa-media visible"; // Sin zoom para promos normales
+            document.getElementById('vid1').className = "capa-media";
+            document.getElementById('vid2').className = "capa-media";
+            setTimeout(reproducirSiguiente, 10000); 
+        }
+
+        function mostrarDiseno() {
+            const img = document.getElementById('imgPromo');
+            if (disenos.length === 0) { reproducirSiguiente(); return; }
+            img.src = disenos[Math.floor(Math.random() * disenos.length)];
+            img.className = "capa-media visible efecto-zoom"; // Con efecto zoom
             document.getElementById('vid1').className = "capa-media";
             document.getElementById('vid2').className = "capa-media";
             setTimeout(reproducirSiguiente, 12000); 
@@ -321,14 +285,13 @@
         }
         
         setInterval(reloj, 1000);
-        setInterval(cargarDatos, 25000); // Un poco más lento para suavidad
+        setInterval(cargarDatos, 30000);
         setInterval(actualizarClima, 600000);
-
         setInterval(() => {
             const sidebar = document.getElementById('sidebar');
             sidebar.classList.add('barra-oculta');
             setTimeout(() => { sidebar.classList.remove('barra-oculta'); }, 15000); 
-        }, 80000);
+        }, 90000);
 
         cargarDatos();
         reloj();
