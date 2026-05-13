@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nail Pro TV - Premium Spa Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --rosa-principal: #fce4ec;
+            --rosa-fuerte: #f06292;
+            --oro-rosa-solido: #d291bc;
+            --oscuro-glass: rgba(255, 255, 255, 0.92);
+            --texto-oscuro: #4a4a4a;
+            --glass-borde: rgba(240, 98, 146, 0.2);
+            --sombra-soft: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; cursor: none; }
+        body { 
+            margin: 0; background: #000; color: var(--texto-oscuro); 
+            font-family: 'Montserrat', sans-serif; overflow: hidden; 
+            text-transform: uppercase; 
+        }
+        
+        .contenedor-media { 
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            z-index: 1; background: #000; overflow: hidden;
+            perspective: 1000px;
+        }
+        
+        .capa-media { 
+            width: 100%; height: 100%; object-fit: cover; 
+            position: absolute; opacity: 0; 
+            transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateZ(0);
+            will-change: opacity;
+        }
+        
+        .visible { opacity: 1 !important; z-index: 2; }
+
+        .efecto-zoom {
+            animation: zoomElegante 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes zoomElegante {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        #flashTurno {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(252, 228, 236, 0.98);
+            z-index: 3000; display: none; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+        #flashTurno h1 { font-family: 'Playfair Display', serif; font-size: 8rem; margin: 0; color: var(--rosa-fuerte); }
+        #flashTurno h2 { font-size: 3rem; color: #fff; background: var(--oro-rosa-solido); padding: 15px 60px; border-radius: 100px; letter-spacing: 5px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
+
+        .contenedor-izquierda { position: absolute; top: 40px; left: 40px; z-index: 100; display: flex; flex-direction: column; gap: 20px; width: 450px; }
+        .reloj-overlay { font-size: 6rem; font-weight: 700; color: var(--rosa-fuerte); line-height: 0.9; text-shadow: 0 4px 15px rgba(255,255,255,0.8); }
+        .clima-header { font-size: 2.2rem; font-weight: 300; color: var(--texto-oscuro); margin-left: 10px; }
+        
+        .caja-turnos {
+            background: var(--oscuro-glass); backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-borde); border-radius: 35px; padding: 30px;
+            box-shadow: var(--sombra-soft); width: 420px;
+        }
+        .caja-turnos h2 { margin: 0 0 20px 0; font-size: 1.2rem; color: var(--rosa-fuerte); border-bottom: 2px solid var(--rosa-principal); padding-bottom: 15px; text-align: center; letter-spacing: 4px; }
+        .lista-turnos { display: flex; flex-direction: column; gap: 15px; }
+        
+        .item-turno { 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: white; padding: 18px 25px; border-radius: 20px; 
+            border-left: 8px solid var(--rosa-principal); font-weight: 600; 
+            transition: all 0.5s ease;
+        }
+        .turno-activo { 
+            background: var(--rosa-fuerte); color: white; 
+            transform: scale(1.05); border-left-color: #fff;
+            box-shadow: 0 10px 25px rgba(240, 98, 146, 0.3);
+        }
+
+        /* --- AJUSTE PROFESIONAL DEL LOGO --- */
+        .logo-permanente { 
+            position: absolute; 
+            right: 40px; 
+            top: 40px; 
+            width: 250px; /* Tamaño controlado */
+            height: 150px;
+            z-index: 500; /* Por encima de todo */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+        .imagen-logo { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain; /* Mantiene proporciones y transparencia */
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); /* Realza el logo sobre fondos claros sin perder transparencia */
+        }
+        /* ---------------------------------- */
+
+        .barra-lateral { 
+            position: absolute; right: 40px; top: 210px; width: 250px; 
+            height: calc(100vh - 320px); background: var(--oscuro-glass); 
+            backdrop-filter: blur(25px); border: 1px solid var(--glass-borde); 
+            z-index: 100; border-radius: 40px; display: flex; flex-direction: column; overflow: hidden;
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .barra-oculta { opacity: 0; transform: translateX(150px); }
+
+        .scroll-container { flex-grow: 1; overflow: hidden; position: relative; }
+        .lista-servicios { display: flex; flex-direction: column; width: 100%; position: absolute; animation: scrollInfinito 40s linear infinite; }
+        @keyframes scrollInfinito { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+
+        .item-servicio { text-align: center; padding: 30px 15px; border-bottom: 1px solid var(--rosa-principal); }
+        .item-servicio span:first-child { display: block; font-size: 0.9rem; color: #888; margin-bottom: 8px; font-weight: 500; }
+        .precio { color: var(--rosa-fuerte); font-weight: 700; font-size: 1.8rem; display: block; }
+
+        .area-qr { text-align: center; padding: 30px; background: rgba(255,255,255,0.6); border-top: 1px solid var(--rosa-principal); }
+        .codigo-qr { width: 140px; height: 140px; padding: 10px; background: white; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--rosa-fuerte); color: #fff; height: 70px; overflow: hidden; display: flex; align-items: center; z-index: 120; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); }
+        .cinta-contenido { white-space: nowrap; display: inline-block; animation: marquesina 50s linear infinite; font-size: 1.8rem; font-weight: 500; letter-spacing: 2px; }
+        @keyframes marquesina { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+    </style>
+</head>
+<body>
+
+    <div id="flashTurno">
+        <h2>BIENVENIDA</h2>
+        <h1 id="clienteFlash">...</h1>
+    </div>
+
+    <div class="contenedor-media" id="player">
+        <video id="vid1" class="capa-media" muted playsinline></video>
+        <video id="vid2" class="capa-media" muted playsinline></video>
+        <img id="img1" class="capa-media" src="" alt="">
+        <img id="img2" class="capa-media" src="" alt="">
+    </div>
+
+    <div class="contenedor-izquierda">
+        <div class="header-info">
+            <span class="reloj-overlay" id="reloj">00:00</span>
+            <span class="clima-header" id="climaData">--°C</span>
+        </div>
+        <div class="caja-turnos" id="cajaTurnos" style="display: none;">
+            <h2>PRÓXIMAS CITAS</h2>
+            <div class="lista-turnos" id="listaTurnos"></div>
+        </div>
+    </div>
+
+    <div class="logo-permanente" id="contenedorLogo"></div>
+
+    <div class="barra-lateral" id="sidebar">
+        <div class="scroll-container">
+            <div class="lista-servicios" id="contenedorServicios"></div>
+        </div>
+        <div class="area-qr">
+            <span style="font-size: 0.9rem; display: block; margin-bottom: 15px; font-weight: 700; color: var(--rosa-fuerte);">RESERVA TU CITA</span>
+            <img id="qrLink" class="codigo-qr" src="" alt="QR">
+        </div>
+    </div>
+
+    <div class="cinta-wrap">
+        <div id="textoCinta" class="cinta-contenido">BIENVENIDOS A NAIL PRO SPA... DISFRUTA DE UNA EXPERIENCIA PREMIUM...</div>
+    </div>
+
+    <script>
+        const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScWoto6QOtGiq3apO3uCdsv7O8c4iNEa4SAWRzTWwLsn1gNjd09KV0kjpcZUHzzKw7hoGCs-L4t_Xx/pub?output=csv';
+        
+        let assets = { videos: [], imagenes: [], disenos: [] };
+        let state = { toggleVid: true, toggleImg: true, ultimoTurno: null };
+
+        const formatName = (str) => str.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+
+        async function actualizarClima() {
+            try {
+                const resp = await fetch('https://api.wttr.in/Bogota?format=j1');
+                const data = await resp.json();
+                document.getElementById('climaData').innerText = `${data.current_condition[0].temp_C}°C`;
+            } catch (e) { console.warn("Clima offline"); }
+        }
+
+        function formatearCOP(valor) {
+            const numero = valor.replace(/\D/g, "");
+            return numero ? new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(numero) : valor;
+        }
+
+        async function cargarDatos() {
+            try {
+                const r = await fetch(`${urlHoja}&v=${Date.now()}`);
+                const csv = await r.text();
+                const filas = csv.split('\n').slice(1);
+                
+                const divServicios = document.getElementById('contenedorServicios');
+                const divTurnos = document.getElementById('listaTurnos');
+                
+                let tempServicios = '', textoPromo = '', arrayTurnos = [];
+                assets = { videos: [], imagenes: [], disenos: [] };
+
+                const ahora = new Date();
+                const dA = ahora.getDate(), mA = ahora.getMonth() + 1;
+                const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+
+                filas.forEach(f => {
+                    const c = f.split(',').map(item => item.replace(/"/g, "").trim());
+                    if (c.length < 4) return;
+                    
+                    const [id, tipo, nombre, valor, fecha, estado, extra, diseno] = c.map(v => v || "");
+                    const tipoL = tipo.toLowerCase();
+
+                    if (diseno?.startsWith('http')) assets.disenos.push(diseno);
+
+                    if (tipoL === 'servicio') {
+                        tempServicios += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
+                    } else if (tipoL === 'turno' && estado.toLowerCase() !== 'atendido') {
+                        const p = fecha.includes('/') ? fecha.split('/') : fecha.split('-');
+                        if (p.length >= 2 && parseInt(p[0]) === dA && parseInt(p[1]) === mA) {
+                            let valL = valor.toLowerCase();
+                            let hParts = valor.replace(/[^\d:]/g, "").split(':');
+                            if(hParts.length >= 2) {
+                                let h = parseInt(hParts[0]), m = parseInt(hParts[1]);
+                                if ((valL.includes('p.m.') || valL.includes('pm')) && h < 12) h += 12;
+                                if ((valL.includes('a.m.') || valL.includes('am')) && h === 12) h = 0;
+                                
+                                const minT = h * 60 + m;
+                                if (minT > (minAhora - 20)) {
+                                    arrayTurnos.push({ 
+                                        nombre: formatName(nombre), 
+                                        horaStr: valor.replace(/:$/, "").trim(), 
+                                        minT 
+                                    });
+                                }
+                            }
+                        }
+                    } else if (tipoL === 'video') assets.videos.push(valor);
+                    else if (tipoL === 'imagen') assets.imagenes.push(valor);
+                    else if (tipoL === 'promo') textoPromo += `${valor}   •   `;
+                    else if (tipoL === 'qr') document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(valor)}`;
+                    else if (tipoL === 'logo') document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`;
+                });
+
+                arrayTurnos.sort((a,b) => a.minT - b.minT);
+                divTurnos.innerHTML = '';
+                if (arrayTurnos.length > 0) {
+                    arrayTurnos.slice(0, 5).forEach(t => {
+                        const inminente = (t.minT === minAhora);
+                        if (inminente && state.ultimoTurno !== t.nombre + t.minT) {
+                            lanzarFlash(t.nombre);
+                            state.ultimoTurno = t.nombre + t.minT;
+                        }
+                        divTurnos.innerHTML += `<div class="item-turno ${inminente ? 'turno-activo' : ''}"><span>${t.nombre}</span><span>${t.horaStr}</span></div>`;
+                    });
+                    document.getElementById('cajaTurnos').style.display = 'block';
+                } else { document.getElementById('cajaTurnos').style.display = 'none'; }
+
+                divServicios.innerHTML = tempServicios + tempServicios;
+                if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
+                
+                if (!document.querySelector('.capa-media.visible')) reproducirSiguiente();
+
+            } catch (e) { console.error("Data error:", e); }
+        }
+
+        function lanzarFlash(nombre) {
+            const capa = document.getElementById('flashTurno');
+            document.getElementById('clienteFlash').innerText = nombre;
+            capa.style.display = 'flex';
+            setTimeout(() => { capa.style.display = 'none'; }, 8000);
+        }
+
+        function reproducirSiguiente() {
+            const r = Math.random();
+            if (assets.disenos.length && r < 0.4) mostrarMedia('diseno');
+            else if (assets.imagenes.length && r < 0.7) mostrarMedia('imagen');
+            else mostrarMedia('video');
+        }
+
+        function mostrarMedia(tipo) {
+            const vidActivo = state.toggleVid ? document.getElementById('vid1') : document.getElementById('vid2');
+            const vidOculto = state.toggleVid ? document.getElementById('vid2') : document.getElementById('vid1');
+            const imgActiva = state.toggleImg ? document.getElementById('img1') : document.getElementById('img2');
+            const imgOculta = state.toggleImg ? document.getElementById('img2') : document.getElementById('img1');
+
+            if (tipo === 'video' && assets.videos.length) {
+                vidActivo.src = assets.videos[Math.floor(Math.random() * assets.videos.length)];
+                vidActivo.onloadeddata = () => {
+                    vidActivo.play();
+                    vidActivo.className = "capa-media visible";
+                    [vidOculto, imgActiva, imgOculta].forEach(el => el.className = "capa-media");
+                    state.toggleVid = !state.toggleVid;
+                };
+                vidActivo.onended = reproducirSiguiente;
+                vidActivo.onerror = reproducirSiguiente;
+            } 
+            else {
+                const fuente = tipo === 'diseno' ? assets.disenos : assets.imagenes;
+                if (!fuente.length) return reproducirSiguiente();
+                
+                imgActiva.src = fuente[Math.floor(Math.random() * fuente.length)];
+                imgActiva.onload = () => {
+                    imgActiva.className = `capa-media visible ${tipo === 'diseno' ? 'efecto-zoom' : ''}`;
+                    [vidActivo, vidOculto, imgOculta].forEach(el => el.className = "capa-media");
+                    state.toggleImg = !state.toggleImg;
+                    setTimeout(reproducirSiguiente, tipo === 'diseno' ? 12000 : 8000);
+                };
+                imgActiva.onerror = reproducirSiguiente;
+            }
+        }
+
+        function reloj() { 
+            const d = new Date();
+            document.getElementById('reloj').innerText = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0'); 
+        }
+        
+        setInterval(reloj, 1000);
+        setInterval(cargarDatos, 30000);
+        setInterval(actualizarClima, 600000);
+        setInterval(() => {
+            const s = document.getElementById('sidebar');
+            s.classList.add('barra-oculta');
+            setTimeout(() => s.classList.remove('barra-oculta'), 20000); 
+        }, 120000);
+
+        cargarDatos();
+        reloj();
+        actualizarClima();
+    </script>
+</body>
+</html>
