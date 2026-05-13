@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Barber Pro TV - Turnos AM/PM</title>
+    <title>Barber Pro TV - Turnos Ordenados</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root { 
@@ -115,6 +115,8 @@
                 
                 let sHTML = '', tHTML = '', promoText = '', hayT = false;
                 let nuevosMedia = [];
+                let turnosArray = []; // Array temporal para ordenar
+
                 const hoy = new Date();
                 const minAhora = hoy.getHours() * 60 + hoy.getMinutes();
 
@@ -132,15 +134,17 @@
                         if (colD.includes(hoy.getDate() + "/" + (hoy.getMonth() + 1))) {
                             let [hFull, mFull] = colC.split(':');
                             let hh = parseInt(hFull);
-                            // Lógica para cálculo de tiempo (manteniendo formato para mostrar)
+                            // Cálculo de minutos totales para ordenar
                             if (colC.toLowerCase().includes('p.m.') && hh < 12) hh += 12;
                             if (colC.toLowerCase().includes('a.m.') && hh === 12) hh = 0;
                             const tMin = hh * 60 + parseInt(mFull);
                             
                             if (tMin >= minAhora - 10) {
-                                const activo = Math.abs(tMin - minAhora) <= 3;
-                                // AQUÍ SE MANTIENE EL FORMATO ORIGINAL (Con AM/PM si existe)
-                                tHTML += `<div class="item-turno ${activo ? 'turno-activo' : ''}"><span>${colB}</span><span>${colC}</span></div>`;
+                                turnosArray.push({
+                                    nombre: colB,
+                                    horaTexto: colC,
+                                    minutosTotales: tMin
+                                });
                                 hayT = true;
                             }
                         }
@@ -157,6 +161,18 @@
                     else if (colF === 'qr') {
                         document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(colB)}`;
                     }
+                });
+
+                // ORDENAR TURNOS: Del más temprano al más tarde
+                turnosArray.sort((a, b) => a.minutosTotales - b.minutosTotales);
+
+                // Construir HTML de turnos ya ordenados
+                turnosArray.forEach(turno => {
+                    const activo = Math.abs(turno.minutosTotales - minAhora) <= 3;
+                    tHTML += `<div class="item-turno ${activo ? 'turno-activo' : ''}">
+                                <span>${turno.nombre}</span>
+                                <span>${turno.horaTexto}</span>
+                              </div>`;
                 });
 
                 mediaStack = nuevosMedia;
