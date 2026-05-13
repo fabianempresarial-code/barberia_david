@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Barber Pro TV - Precios en Observaciones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --oro: #d4af37;
+            --oscuro-glass: rgba(0, 0, 0, 0.9);
+            --blanco: #ffffff;
+        }
+
+        * { box-sizing: border-box; cursor: none; }
+        body { margin: 0; background: #000; color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
+        
+        .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
+        .capa-media { 
+            width: 100%; height: 100%; object-fit: cover; position: absolute; 
+            opacity: 0; transition: opacity 1.2s ease-in-out;
+        }
+        .visible { opacity: 1 !important; z-index: 2; }
+
+        .contenedor-izquierda { position: absolute; top: 40px; left: 40px; z-index: 100; }
+        .reloj-overlay { font-size: 5rem; font-weight: 700; text-shadow: 3px 3px 10px #000; line-height: 1; }
+        
+        .caja-turnos {
+            background: var(--oscuro-glass); backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 20px;
+            margin-top: 20px; width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .item-turno { 
+            display: flex; justify-content: space-between; padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 1.4rem;
+        }
+        .turno-activo { background: var(--oro); color: #000; font-weight: 700; border-radius: 10px; }
+
+        .barra-lateral { 
+            position: absolute; right: 30px; top: 180px; width: 280px; 
+            height: calc(100vh - 300px); background: var(--oscuro-glass); 
+            backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15); 
+            z-index: 100; border-radius: 25px; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .scroll-container { flex-grow: 1; overflow: hidden; position: relative; }
+        .lista-servicios { display: flex; flex-direction: column; width: 100%; position: absolute; animation: scrollInfinito 30s linear infinite; }
+        .item-servicio { text-align: center; padding: 25px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .item-servicio span:first-child { font-size: 1.1rem; display: block; margin-bottom: 5px; opacity: 0.9; }
+        .precio { color: var(--oro); font-size: 1.9rem; font-weight: 700; display: block; }
+
+        .logo-permanente { position: absolute; right: 30px; top: 30px; width: 280px; z-index: 150; text-align: center; }
+        .imagen-logo { width: 100%; max-height: 130px; object-fit: contain; }
+
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro); color: #000; height: 60px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
+        .cinta-contenido { white-space: nowrap; font-size: 2rem; font-weight: 700; animation: marquesina 35s linear infinite; }
+        
+        @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        @keyframes scrollInfinito { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-media">
+        <video id="vid1" class="capa-media" muted playsinline></video>
+        <video id="vid2" class="capa-media" muted playsinline></video>
+        <img id="imgPromo" class="capa-media">
+    </div>
+
+    <div class="contenedor-izquierda">
+        <div class="reloj-overlay" id="reloj">00:00</div>
+        <div class="caja-turnos" id="cajaTurnos" style="display:none;">
+            <div style="color:var(--oro); text-align:center; letter-spacing:2px; margin-bottom:10px; font-weight: bold;">PRÓXIMOS TURNOS</div>
+            <div id="listaTurnos"></div>
+        </div>
+    </div>
+
+    <div class="logo-permanente" id="contenedorLogo"></div>
+
+    <div class="barra-lateral">
+        <div class="scroll-container">
+            <div class="lista-servicios" id="contenedorServicios"></div>
+        </div>
+        <div style="background:rgba(0,0,0,0.5); padding:15px; text-align:center;">
+            <img id="qrLink" style="width:120px; height:120px; background:#fff; padding:5px; border-radius:10px;">
+        </div>
+    </div>
+
+    <div class="cinta-wrap">
+        <div id="textoCinta" class="cinta-contenido">BIENVENIDOS...</div>
+    </div>
+
+    <script>
+        const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRYIi0mJg47rolW4sQTFKPWkwcg2hEmfOL2ebMW7qQpp9zf08YaUqA38PehyDxONS_PRajW1eHAdk2d/pub?output=csv';
+        let mediaStack = [], toggleVid = true;
+
+        async function cargarDatos() {
+            try {
+                const res = await fetch(urlHoja + '&v=' + Date.now());
+                const data = await res.text();
+                const filas = data.split('\n').slice(1);
+                
+                let sHTML = '', tHTML = '', promoText = '', hayT = false;
+                let nuevosMedia = [];
+
+                const hoy = new Date();
+                const minAhora = hoy.getHours() * 60 + hoy.getMinutes();
+
+                filas.forEach(f => {
+                    // Regex para separar por comas respetando comas dentro de comillas
+                    const c = f.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(i => i.replace(/"/g, "").trim());
+                    if (c.length < 6) return;
+
+                    const nombreB = c[1];  // Col B: Nombre / Link Media
+                    const horaC = c[2];    // Col C: Hora
+                    const fechaD = c[3];   // Col D: Fecha
+                    const obsE = c[4];     // Col E: Precio (en servicios) u Observaciones
+                    const tipoF = c[5].toLowerCase().trim(); // Col F: TIPO
+
+                    if (tipoF === 'servicio') {
+                        // Limpiamos el precio: quitamos decimales extra y nos quedamos con el número formateado
+                        let precioLimpio = obsE.split('.')[0]; 
+                        sHTML += `<div class="item-servicio"><span>${nombreB}</span><span class="precio">$${precioLimpio}</span></div>`;
+                    } 
+                    else if (tipoF === 'turno') {
+                        // Validar si el turno es de hoy
+                        if (fechaD.includes(hoy.getDate() + "/" + (hoy.getMonth() + 1))) {
+                            let [h, m] = horaC.split(':');
+                            let hh = parseInt(h);
+                            if (horaC.toLowerCase().includes('p.m.') && hh < 12) hh += 12;
+                            if (horaC.toLowerCase().includes('a.m.') && hh === 12) hh = 0;
+                            
+                            const tMin = hh * 60 + parseInt(m);
+                            if (tMin >= minAhora - 15) {
+                                const activo = Math.abs(tMin - minAhora) <= 3;
+                                tHTML += `<div class="item-turno ${activo ? 'turno-activo' : ''}"><span>${nombreB}</span><span>${horaC.replace(/(a\.m\.|p\.m\.)/gi, "")}</span></div>`;
+                                hayT = true;
+                            }
+                        }
+                    }
+                    else if (tipoF === 'fondo' || tipoF === 'video') {
+                        if(nombreB.startsWith('http')) nuevosMedia.push(nombreB);
+                    }
+                    else if (tipoF === 'logo') {
+                        document.getElementById('contenedorLogo').innerHTML = `<img src="${nombreB}" class="imagen-logo">`;
+                    }
+                    else if (tipoF === 'promo') {
+                        promoText += `${nombreB}  •  `;
+                    }
+                    else if (tipoF === 'qr') {
+                        document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(nombreB)}`;
+                    }
+                });
+
+                mediaStack = nuevosMedia;
+                // Inyectamos servicios duplicados para el scroll infinito
+                document.getElementById('contenedorServicios').innerHTML = sHTML + sHTML;
+                document.getElementById('listaTurnos').innerHTML = tHTML;
+                document.getElementById('cajaTurnos').style.display = hayT ? 'block' : 'none';
+                if (promoText) document.getElementById('textoCinta').innerText = promoText;
+
+                if (!document.getElementById('vid1').src && mediaStack.length > 0) reproducirSiguiente();
+
+            } catch (e) { console.error("Error en la sincronización."); }
+        }
+
+        function reproducirSiguiente() {
+            if (mediaStack.length === 0) return;
+            const url = mediaStack[Math.floor(Math.random() * mediaStack.length)];
+            
+            const v1 = document.getElementById('vid1');
+            const v2 = document.getElementById('vid2');
+            const img = document.getElementById('imgPromo');
+
+            // Detectar si es imagen o video
+            if (url.match(/\.(jpeg|jpg|gif|png|webp)$/i) != null) {
+                img.src = url;
+                img.className = "capa-media visible";
+                v1.className = v2.className = "capa-media";
+                setTimeout(reproducirSiguiente, 12000);
+            } 
+            else {
+                const activo = toggleVid ? v1 : v2;
+                const previo = toggleVid ? v2 : v1;
+                
+                activo.src = url;
+                activo.onloadeddata = () => {
+                    activo.play();
+                    activo.className = "capa-media visible";
+                    previo.className = img.className = "capa-media";
+                    toggleVid = !toggleVid;
+                };
+                activo.onended = reproducirSiguiente;
+                activo.onerror = () => { setTimeout(reproducirSiguiente, 1000); };
+            }
+        }
+
+        function reloj() {
+            const d = new Date();
+            document.getElementById('reloj').innerText = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
+        }
+
+        setInterval(reloj, 1000);
+        setInterval(cargarDatos, 20000); // Actualiza datos cada 20 segundos
+        
+        reloj();
+        cargarDatos();
+    </script>
+</body>
+</html>
