@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nail Pro TV - Video Boost Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --rosa-fuerte: #f06292;
+            --glass: rgba(255, 255, 255, 0.92);
+        }
+        * { box-sizing: border-box; cursor: none; }
+        body { margin: 0; background: #000; font-family: 'Montserrat', sans-serif; overflow: hidden; text-transform: uppercase; }
+        
+        /* Media Engine */
+        .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
+        .capa-media { 
+            width: 100%; height: 100%; object-fit: cover; 
+            position: absolute; opacity: 0; 
+            transition: opacity 1.5s ease-in-out; 
+        }
+        .visible { opacity: 1 !important; z-index: 2; }
+
+        /* UI Overlays */
+        .contenedor-izquierda { position: absolute; top: 30px; left: 30px; z-index: 100; width: 420px; }
+        .reloj-overlay { font-size: 5.5rem; font-weight: 700; color: var(--rosa-fuerte); margin-bottom: 20px; text-shadow: 0 2px 10px rgba(255,255,255,0.8); }
+        .caja-turnos { background: var(--glass); backdrop-filter: blur(15px); border-radius: 25px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .item-turno { display: flex; justify-content: space-between; background: white; margin-bottom: 10px; padding: 15px 20px; border-radius: 15px; font-weight: 600; color: #4a4a4a; }
+        .turno-activo { background: var(--rosa-fuerte) !important; color: white !important; transform: scale(1.05); }
+
+        .logo-permanente { position: absolute; right: 30px; top: 30px; width: 250px; height: 120px; z-index: 100; display: flex; justify-content: center; align-items: center; }
+        .logo-permanente img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .barra-lateral { position: absolute; right: 30px; top: 170px; width: 250px; height: calc(100vh - 280px); background: var(--glass); backdrop-filter: blur(15px); border-radius: 35px; z-index: 100; display: flex; flex-direction: column; overflow: hidden; }
+        .lista-servicios { position: absolute; width: 100%; animation: scrollInfinito 30s linear infinite; }
+        @keyframes scrollInfinito { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+        .item-servicio { text-align: center; padding: 20px 10px; border-bottom: 1px solid #fce4ec; }
+        .pre { color: var(--rosa-fuerte); font-weight: 700; font-size: 1.5rem; display: block; }
+
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--rosa-fuerte); color: white; height: 60px; display: flex; align-items: center; z-index: 200; overflow: hidden; }
+        .cinta-movil { white-space: nowrap; animation: marquesina 40s linear infinite; font-size: 1.5rem; }
+        @keyframes marquesina { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        #flashTurno { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(252, 228, 236, 0.98); z-index: 5000; display: none; flex-direction: column; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div id="flashTurno">
+        <h2 style="color: #d291bc; letter-spacing: 5px;">BIENVENIDA</h2>
+        <h1 id="clienteFlash" style="font-family: 'Playfair Display'; font-size: 6rem; color: #f06292;">...</h1>
+    </div>
+
+    <div class="contenedor-media">
+        <video id="vid1" class="capa-media" muted playsinline preload="auto"></video>
+        <video id="vid2" class="capa-media" muted playsinline preload="auto"></video>
+        <img id="img1" class="capa-media">
+        <img id="img2" class="capa-media">
+    </div>
+
+    <div class="contenedor-izquierda">
+        <div id="reloj" class="reloj-overlay">00:00</div>
+        <div class="caja-turnos">
+            <h2 style="text-align: center; font-size: 1rem; color: var(--rosa-fuerte); margin-top: 0;">CITAS DE HOY</h2>
+            <div id="listaTurnos"></div>
+        </div>
+    </div>
+
+    <div class="logo-permanente" id="contenedorLogo"></div>
+
+    <div class="barra-lateral">
+        <div style="flex-grow: 1; position: relative; overflow: hidden;">
+            <div class="lista-servicios" id="contenedorServicios"></div>
+        </div>
+        <div style="background: white; padding: 15px; text-align: center;">
+            <img id="qrLink" style="width: 100px; height: 100px;">
+        </div>
+    </div>
+
+    <div class="cinta-wrap">
+        <div id="textoCinta" class="cinta-movil">BIENVENIDOS...</div>
+    </div>
+
+    <script>
+        const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScWoto6QOtGiq3apO3uCdsv7O8c4iNEa4SAWRzTWwLsn1gNjd09KV0kjpcZUHzzKw7hoGCs-L4t_Xx/pub?output=csv';
+        let assets = { videos: [], imagenes: [] };
+        let state = { toggleVid: true, toggleImg: true, ultimoTurno: null };
+
+        async function cargarDatos() {
+            try {
+                const r = await fetch(`${urlHoja}&v=${Date.now()}`);
+                const csv = await r.text();
+                const filas = csv.split('\n').slice(1);
+                
+                let servHTML = '', promoText = '', turnosArr = [];
+                assets = { videos: [], imagenes: [] };
+
+                const ahora = new Date();
+                const dHoy = ahora.getDate();
+                const mHoy = ahora.getMonth() + 1;
+                const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+
+                filas.forEach(f => {
+                    const c = f.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(i => i.replace(/"/g, "").trim());
+                    if (c.length < 3) return;
+
+                    const tipo = c[1]?.toLowerCase();
+                    const link = c[2];
+                    const hora = c[3];
+                    const fecha = c[4];
+                    const precio = c[5];
+
+                    if (tipo === 'fondo') {
+                        // Mejorar detección de links de pexels y mp4
+                        if (link.includes('video') || link.includes('mp4') || link.includes('player')) assets.videos.push(link);
+                        else if (link.startsWith('http')) assets.imagenes.push(link);
+                    }
+                    else if (tipo === 'logo') {
+                        document.getElementById('contenedorLogo').innerHTML = `<img src="${link}">`;
+                    }
+                    else if (tipo === 'servicio') {
+                        servHTML += `<div class="item-servicio"><span>${link}</span><span class="pre">${precio}</span></div>`;
+                    }
+                    else if (tipo === 'turno') {
+                        const pF = fecha.split('/');
+                        if (pF.length >= 2 && parseInt(pF[0]) === dHoy && parseInt(pF[1]) === mHoy) {
+                            let hL = hora.toLowerCase().replace('p.m.', 'pm').replace('a.m.', 'am');
+                            let hP = hL.replace(/[^\d:]/g, "").split(':');
+                            if(hP.length >= 2) {
+                                let h = parseInt(hP[0]), m = parseInt(hP[1]);
+                                if (hL.includes('pm') && h < 12) h += 12;
+                                if (hL.includes('am') && h === 12) h = 0;
+                                turnosArr.push({ nombre: link, hora: hora, minT: (h * 60 + m) });
+                            }
+                        }
+                    }
+                    else if (tipo === 'promo') promoText += `${link} • `;
+                    else if (tipo === 'qr') document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(link)}`;
+                });
+
+                // Render Turnos
+                turnosArr.sort((a,b) => a.minT - b.minT);
+                const divT = document.getElementById('listaTurnos');
+                divT.innerHTML = '';
+                turnosArr.forEach(t => {
+                    const esYa = Math.abs(t.minT - minAhora) <= 5;
+                    if (esYa && state.ultimoTurno !== t.nombre) {
+                        lanzarFlash(t.nombre);
+                        state.ultimoTurno = t.nombre;
+                    }
+                    divT.innerHTML += `<div class="item-turno ${esYa ? 'turno-activo' : ''}">
+                        <span style="text-transform: capitalize;">${t.nombre}</span>
+                        <span>${t.hora}</span>
+                    </div>`;
+                });
+
+                document.getElementById('contenedorServicios').innerHTML = servHTML + servHTML;
+                if (promoText) document.getElementById('textoCinta').innerText = promoText;
+                if (!document.querySelector('.capa-media.visible')) reproducirSiguiente();
+
+            } catch (e) { console.warn("Error cargando Excel"); }
+        }
+
+        function lanzarFlash(n) {
+            const f = document.getElementById('flashTurno');
+            document.getElementById('clienteFlash').innerText = n;
+            f.style.display = 'flex';
+            setTimeout(() => f.style.display = 'none', 8000);
+        }
+
+        function reproducirSiguiente() {
+            const vAct = state.toggleVid ? 'vid1' : 'vid2';
+            const iAct = state.toggleImg ? 'img1' : 'img2';
+            const elVid = document.getElementById(vAct);
+            const elImg = document.getElementById(iAct);
+
+            // Decidir si mostrar video o imagen (60% probabilidad video si existen)
+            if (assets.videos.length > 0 && (Math.random() > 0.4 || assets.imagenes.length === 0)) {
+                elVid.src = assets.videos[Math.floor(Math.random() * assets.videos.length)];
+                
+                elVid.oncanplay = () => {
+                    document.querySelectorAll('.capa-media').forEach(el => el.classList.remove('visible'));
+                    elVid.classList.add('visible');
+                    elVid.play().catch(() => reproducirSiguiente());
+                    state.toggleVid = !state.toggleVid;
+                };
+
+                elVid.onerror = () => reproducirSiguiente();
+                elVid.onended = () => reproducirSiguiente();
+            } 
+            else if (assets.imagenes.length > 0) {
+                elImg.src = assets.imagenes[Math.floor(Math.random() * assets.imagenes.length)];
+                elImg.onload = () => {
+                    document.querySelectorAll('.capa-media').forEach(el => el.classList.remove('visible'));
+                    elImg.classList.add('visible');
+                    setTimeout(reproducirSiguiente, 12000);
+                    state.toggleImg = !state.toggleImg;
+                };
+                elImg.onerror = () => reproducirSiguiente();
+            }
+        }
+
+        function reloj() {
+            const d = new Date();
+            document.getElementById('reloj').innerText = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
+        }
+
+        setInterval(reloj, 1000);
+        setInterval(cargarDatos, 20000);
+        reloj(); cargarDatos();
+    </script>
+</body>
+</html>
