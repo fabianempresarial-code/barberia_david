@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nail Pro TV - Compact Edition</title>
+    <title>Nail Pro TV - Premium Compact</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
     <style>
         :root { 
@@ -24,7 +24,6 @@
         .capa-media { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 2s ease-in-out; }
         .visible { opacity: 1 !important; z-index: 2; }
 
-        /* Panel Izquierda (Turnos) - Reducido de 440px a 320px */
         .contenedor-izquierda { position: absolute; top: 30px; left: 30px; z-index: 100; width: 320px; }
         .reloj-overlay { 
             font-size: 4.5rem; font-weight: 700; color: #fff; margin-bottom: 15px; 
@@ -45,11 +44,9 @@
         }
         .turno-activo { background: var(--rosa-fuerte) !important; color: white !important; animation: pulseTurno 2s infinite; }
 
-        /* Logo - Reducido */
         .logo-permanente { position: absolute; right: 30px; top: 30px; width: 220px; height: 100px; z-index: 100; display: flex; justify-content: center; align-items: center; }
         .logo-permanente img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-        /* Panel Derecha (Servicios) - Reducido de 280px a 220px */
         .barra-lateral { 
             position: absolute; right: 30px; top: 140px; width: 220px; 
             height: calc(100vh - 250px); background: var(--glass); 
@@ -142,7 +139,10 @@
                         else if (link.startsWith('http')) assets.imagenes.push(link);
                     }
                     else if (tipo === 'logo') document.getElementById('contenedorLogo').innerHTML = `<img src="${link}">`;
-                    else if (tipo === 'servicio') servHTML += `<div class="item-servicio"><span>${link}</span><span class="pre">${precio}</span></div>`;
+                    else if (tipo === 'servicio') {
+                        // AQUÍ SE AGREGA EL SIGNO PESOS AUTOMÁTICAMENTE
+                        servHTML += `<div class="item-servicio"><span>${link}</span><span class="pre">$ ${precio}</span></div>`;
+                    }
                     else if (tipo === 'turno') {
                         const pF = fecha.split('/');
                         if (pF.length >= 2 && parseInt(pF[0]) === dHoy && parseInt(pF[1]) === mHoy) {
