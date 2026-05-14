@@ -140,7 +140,6 @@
                     }
                     else if (tipo === 'logo') document.getElementById('contenedorLogo').innerHTML = `<img src="${link}">`;
                     else if (tipo === 'servicio') {
-                        // AQUÍ SE AGREGA EL SIGNO PESOS AUTOMÁTICAMENTE
                         servHTML += `<div class="item-servicio"><span>${link}</span><span class="pre">$ ${precio}</span></div>`;
                     }
                     else if (tipo === 'turno') {
@@ -152,7 +151,13 @@
                                 let h = parseInt(hP[0]), m = parseInt(hP[1]);
                                 if (hL.includes('pm') && h < 12) h += 12;
                                 if (hL.includes('am') && h === 12) h = 0;
-                                turnosArr.push({ nombre: link, hora: hora, minT: (h * 60 + m) });
+                                
+                                const minTurno = (h * 60 + m);
+                                
+                                // Lógica de desaparición: Solo se agrega si el tiempo actual no supera en 15 min al del turno
+                                if (minAhora <= (minTurno + 15)) {
+                                    turnosArr.push({ nombre: link, hora: hora, minT: minTurno });
+                                }
                             }
                         }
                     }
