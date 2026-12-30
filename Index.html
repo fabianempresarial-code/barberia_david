@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Barber Pro TV - Edición Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --oro: linear-gradient(45deg, #d4af37 0%, #edcf66 50%, #d4af37 100%);
+            --oro-solido: #d4af37;
+            --oscuro-glass: rgba(0, 0, 0, 0.85);
+            --blanco: #ffffff;
+            --glass-borde: rgba(255, 255, 255, 0.15);
+            --sombra-texto: 3px 3px 15px rgba(0,0,0,1);
+        }
+
+        * { box-sizing: border-box; cursor: none; }
+        body { margin: 0; background: #000; color: var(--blanco); font-family: 'Oswald', sans-serif; overflow: hidden; text-transform: uppercase; }
+        
+        .contenedor-media { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
+        
+        /* OPTIMIZACIÓN PARA VIDEOS 4K: Forzado de escala y aceleración GPU */
+        .capa-media { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            position: absolute; 
+            opacity: 0; 
+            transition: opacity 1.5s ease-in-out;
+            transform: translateZ(0); /* Forzar uso de tarjeta de video */
+            backface-visibility: hidden;
+        }
+        
+        .visible { opacity: 1 !important; z-index: 2; }
+
+        #flashTurno {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle, rgba(212,175,55,0.9) 0%, rgba(0,0,0,1) 100%);
+            z-index: 2000; display: none; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+        #flashTurno h1 { font-size: 8rem; margin: 0; color: #fff; text-shadow: 0 0 50px #000; }
+        #flashTurno h2 { font-size: 4rem; color: #000; background: #fff; padding: 10px 40px; border-radius: 50px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .contenedor-izquierda { 
+            position: absolute; top: 40px; left: 40px; z-index: 100; 
+            display: flex; flex-direction: column; gap: 15px; width: 450px;
+        }
+        .header-info {
+            display: flex; align-items: baseline; gap: 20px;
+            text-shadow: var(--sombra-texto);
+        }
+        .reloj-overlay { font-size: 4.8rem; font-weight: 700; color: white; line-height: 1; }
+        .clima-header { font-size: 2.5rem; font-weight: 300; color: var(--oro-solido); opacity: 0.9; }
+
+        .caja-turnos {
+            background: var(--oscuro-glass); backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-borde); border-radius: 20px; padding: 18px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6); width: 340px;
+        }
+        .caja-turnos h2 { 
+            margin: 0 0 15px 0; font-size: 1.1rem; color: var(--oro-solido); 
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding-bottom: 8px;
+            letter-spacing: 3px; text-align: center;
+        }
+        .lista-turnos { display: flex; flex-direction: column; gap: 10px; }
+        .item-turno { 
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 10px;
+            border-left: 4px solid var(--oro-solido); transition: transform 0.3s ease;
+        }
+        
+        .turno-activo {
+            background: rgba(212, 175, 55, 0.6); 
+            border-left: 8px solid #fff;
+            transform: scale(1.02);
+        }
+
+        .logo-permanente { position: absolute; right: 25px; top: 40px; width: 16%; min-width: 220px; z-index: 150; text-align: center; }
+        .imagen-logo { width: 100%; max-height: 120px; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)); }
+
+        .barra-lateral { 
+            position: absolute; right: 25px; top: 180px;
+            width: 16%; min-width: 220px; height: calc(100vh - 280px);
+            background: var(--oscuro-glass); backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-borde); z-index: 100; border-radius: 20px;
+            display: flex; flex-direction: column; overflow: hidden;
+            transition: transform 1.2s ease, opacity 1s ease;
+        }
+        .barra-oculta { opacity: 0; transform: translateX(130%); }
+
+        .scroll-container { flex-grow: 1; overflow: hidden; position: relative; }
+        .lista-servicios { 
+            display: flex; flex-direction: column; width: 100%; position: absolute; 
+            animation: scrollInfinito 25s linear infinite;
+            will-change: transform; 
+        }
+        @keyframes scrollInfinito { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+
+        .item-servicio { text-align: center; padding: 20px 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .precio { color: var(--oro-solido); font-weight: 700; font-size: 1.5rem; display: block; }
+
+        .area-qr { text-align: center; padding: 15px; background: rgba(0,0,0,0.5); border-top: 1px solid var(--glass-borde); }
+        .codigo-qr { width: 110px; height: 110px; background: white; padding: 5px; border-radius: 12px; }
+
+        .cinta-wrap { position: absolute; bottom: 0; width: 100%; background: var(--oro-solido); color: #000; height: 50px; overflow: hidden; display: flex; align-items: center; z-index: 120; }
+        .cinta-contenido { 
+            white-space: nowrap; display: inline-block; animation: marquesina 35s linear infinite; font-size: 1.5rem; font-weight: 700; 
+            will-change: transform;
+        }
+        @keyframes marquesina { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    </style>
+</head>
+<body>
+
+    <div id="flashTurno">
+        <h2>TURNO ACTUAL</h2>
+        <h1 id="clienteFlash">NOMBRE</h1>
+    </div>
+
+    <div class="contenedor-media" id="player">
+        <video id="vid1" class="capa-media" muted playsinline></video>
+        <video id="vid2" class="capa-media" muted playsinline></video>
+        <img id="imgPromo" class="capa-media" src="" alt="Promo">
+    </div>
+
+    <div class="contenedor-izquierda">
+        <div class="header-info">
+            <div class="reloj-overlay" id="reloj">00:00</div>
+            <div class="clima-header" id="climaData">--°C</div>
+        </div>
+        <div class="caja-turnos" id="cajaTurnos" style="display: none;">
+            <h2>TURNOS DE HOY</h2>
+            <div class="lista-turnos" id="listaTurnos"></div>
+        </div>
+    </div>
+
+    <div class="logo-permanente" id="contenedorLogo"></div>
+
+    <div class="barra-lateral" id="sidebar">
+        <div class="scroll-container">
+            <div class="lista-servicios" id="contenedorServicios"></div>
+        </div>
+        
+        <div class="area-qr">
+            <span style="font-size: 0.75rem; display: block; margin-bottom: 6px; font-weight: bold;">AGENDAR AQUÍ</span>
+            <img id="qrLink" class="codigo-qr" src="" alt="QR">
+        </div>
+    </div>
+
+    <div class="cinta-wrap">
+        <div id="textoCinta" class="cinta-contenido">BIENVENIDOS A BARBER PRO TV...</div>
+    </div>
+
+    <script>
+        const urlHoja = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRYIi0mJg47rolW4sQTFKPWkwcg2hEmfOL2ebMW7qQpp9zf08YaUqA38PehyDxONS_PRajW1eHAdk2d/pub?output=csv';
+        let videos = [], imagenes = [], toggle = true;
+        let ultimoTurnoFlasheado = null;
+
+        async function actualizarClima() {
+            try {
+                const resp = await fetch('https://api.wttr.in/Bogota?format=j1');
+                const data = await resp.json();
+                document.getElementById('climaData').innerText = `${data.current_condition[0].temp_C}°C`;
+            } catch (e) { console.log("Error clima"); }
+        }
+
+        function formatearCOP(valor) {
+            const numero = valor.replace(/\D/g, "");
+            if (!numero) return valor;
+            return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(numero);
+        }
+
+        async function cargarDatos() {
+            try {
+                const r = await fetch(urlHoja + '&v=' + Date.now());
+                const csv = await r.text();
+                const filas = csv.split('\n').slice(1);
+                const divServicios = document.getElementById('contenedorServicios');
+                const divTurnos = document.getElementById('listaTurnos');
+                const cajaTurnos = document.getElementById('cajaTurnos');
+                
+                divServicios.innerHTML = '';
+                divTurnos.innerHTML = '';
+                let tempServicios = '';
+                let textoPromo = '';
+                let arrayTurnos = [];
+                videos = []; imagenes = [];
+
+                const ahora = new Date();
+                const dActual = ahora.getDate();
+                const mActual = ahora.getMonth() + 1;
+                const aActual = ahora.getFullYear();
+                const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+
+                filas.forEach(f => {
+                    const c = f.split(',').map(item => item.replace(/"/g, "").trim());
+                    if (c.length < 4) return;
+                    const tipo = c[1] ? c[1].toLowerCase() : "";
+                    const nombre = c[2] || "";
+                    const valor = c[3] || "";
+                    const fechaFila = c[4] || "";
+
+                    if (tipo === 'servicio') {
+                        tempServicios += `<div class="item-servicio"><span>${nombre}</span><span class="precio">${formatearCOP(valor)}</span></div>`;
+                    } else if (tipo === 'turno') {
+                        const partes = fechaFila.includes('/') ? fechaFila.split('/') : fechaFila.split('-');
+                        if (partes.length >= 2) {
+                            const dFila = parseInt(partes[0]), mFila = parseInt(partes[1]);
+                            const aFila = partes[2] ? parseInt(partes[2]) : aActual;
+                            if (dFila === dActual && mFila === mActual && aFila === aActual) {
+                                let [hStr, mStr] = valor.split(':');
+                                let h = parseInt(hStr), m = parseInt(mStr);
+                                if (valor.toLowerCase().includes('p.m.') || valor.toLowerCase().includes('pm')) { if (h < 12) h += 12; }
+                                if ((valor.toLowerCase().includes('a.m.') || valor.toLowerCase().includes('am')) && h === 12) h = 0;
+                                const minTurno = h * 60 + m;
+                                if (!isNaN(minTurno) && minTurno > (minAhora - 10)) {
+                                    arrayTurnos.push({ nombre, horaStr: valor.replace(/(a\.m\.|p\.m\.|am|pm)/gi, "").trim(), minTotal: minTurno });
+                                }
+                            }
+                        }
+                    } else if (tipo === 'video') { if(valor) videos.push(valor); } 
+                    else if (tipo === 'imagen') { if(valor) imagenes.push(valor); } 
+                    else if (tipo === 'promo') { textoPromo += `${valor}  •  `; } 
+                    else if (tipo === 'qr') { document.getElementById('qrLink').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(valor)}`; } 
+                    else if (tipo === 'logo') { document.getElementById('contenedorLogo').innerHTML = `<img src="${valor}" class="imagen-logo">`; }
+                });
+
+                arrayTurnos.sort((a, b) => a.minTotal - b.minTotal);
+                if (arrayTurnos.length > 0) {
+                    arrayTurnos.slice(0, 7).forEach((t) => {
+                        const esInminente = (t.minTotal - minAhora) <= 15 && (t.minTotal - minAhora) >= -2;
+                        if (t.minTotal === minAhora && ultimoTurnoFlasheado !== t.nombre + t.minTotal) {
+                            lanzarFlash(t.nombre);
+                            ultimoTurnoFlasheado = t.nombre + t.minTotal;
+                        }
+                        divTurnos.innerHTML += `<div class="item-turno ${esInminente ? 'turno-activo' : ''}"><span class="nombre-cliente">${t.nombre}</span><span class="hora-turno">${t.horaStr}</span></div>`;
+                    });
+                    cajaTurnos.style.display = 'block';
+                } else { cajaTurnos.style.display = 'none'; }
+
+                divServicios.innerHTML = tempServicios + tempServicios;
+                if (textoPromo) document.getElementById('textoCinta').innerText = textoPromo;
+                if (!document.getElementById('vid1').src && videos.length > 0) reproducirSiguiente();
+            } catch (e) { console.error("Error cargando datos:", e); }
+        }
+
+        function lanzarFlash(nombre) {
+            const capa = document.getElementById('flashTurno');
+            document.getElementById('clienteFlash').innerText = nombre;
+            capa.style.display = 'flex';
+            setTimeout(() => { capa.style.display = 'none'; }, 8000);
+        }
+
+        function reproducirSiguiente() {
+            if (imagenes.length > 0 && Math.random() < 0.2) mostrarImagen();
+            else mostrarVideo();
+        }
+
+        function mostrarVideo() {
+            const activo = toggle ? document.getElementById('vid1') : document.getElementById('vid2');
+            const inactivo = toggle ? document.getElementById('vid2') : document.getElementById('vid1');
+            if (videos.length === 0) return;
+            activo.src = videos[Math.floor(Math.random() * videos.length)];
+            activo.onloadeddata = () => {
+                activo.play();
+                activo.className = "capa-media visible";
+                inactivo.className = "capa-media";
+                document.getElementById('imgPromo').className = "capa-media";
+                toggle = !toggle;
+            };
+            activo.onended = reproducirSiguiente;
+            activo.onerror = reproducirSiguiente;
+        }
+
+        function mostrarImagen() {
+            const img = document.getElementById('imgPromo');
+            if (imagenes.length === 0) return;
+            img.src = imagenes[Math.floor(Math.random() * imagenes.length)];
+            img.className = "capa-media visible";
+            document.getElementById('vid1').className = "capa-media";
+            document.getElementById('vid2').className = "capa-media";
+            setTimeout(reproducirSiguiente, 10000); 
+        }
+
+        function reloj() { 
+            const d = new Date();
+            document.getElementById('reloj').innerText = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0'); 
+        }
+        
+        setInterval(reloj, 1000);
+        setInterval(cargarDatos, 20000);
+        setInterval(actualizarClima, 600000);
+
+        setInterval(() => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.add('barra-oculta');
+            setTimeout(() => { sidebar.classList.remove('barra-oculta'); }, 15000); 
+        }, 60000);
+
+        cargarDatos();
+        reloj();
+        actualizarClima();
+    </script>
+</body>
+</html>
